@@ -4,7 +4,9 @@
   <a href="BRAND.md"><strong>BRAND.md</strong> (guía completa para IA)</a> ·
   <a href="tokens/tokens.json"><code>tokens.json</code></a> ·
   <a href="tokens/tokens.css"><code>tokens.css</code></a> ·
-  <a href="assets/fonts/"><code>fonts/</code></a> ·
+  <a href="assets/fonts/"><code>fonts/</code> (.woff2)</a> ·
+  <a href="assets/fonts/desktop/"><code>desktop/</code> (.ttf)</a> ·
+  <a href="assets/fonts/licenses/"><code>OFL</code></a> ·
   <a href="scripts/check_brand.py"><code>check_brand.py</code></a>
 </p>
 
@@ -27,10 +29,13 @@
 ### Uso rápido
 
 ```bash
-# 1. Copiar tokens y fuentes locales al proyecto
+# 1. Web: copiar tokens y fuentes .woff2 al proyecto
 cp tokens/tokens.css assets/fonts/*.woff2 <tu-proyecto>/assets/
 
-# 2. Validar colores hex contra tokens.json
+# 2. Escritorio (Linux): instalar .ttf en el sistema
+cp assets/fonts/desktop/*.ttf ~/.local/share/fonts/ && fc-cache -f
+
+# 3. Validar colores hex contra tokens.json
 python3 scripts/check_brand.py --tokens tokens/tokens.json <archivos-css-o-html...>
 ```
 

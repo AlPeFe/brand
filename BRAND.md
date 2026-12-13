@@ -83,30 +83,30 @@ Se renderizan en `OpenMono CondensedBold` (`75%`), mayúsculas compactas y contr
 
 ---
 
-## 4. Tipografía (100% autoalojada)
+## 4. Tipografía (100% autoalojada + instalables de escritorio)
 
-Ningún producto carga Google Fonts ni CDNs de terceros. Todas las fuentes viven en [assets/fonts/](assets/fonts/) en formato `.woff2` (licencia **SIL OFL 1.1**) y se declaran con `font-display: swap`:
+Ningún producto carga Google Fonts ni CDNs de terceros. Todas las fuentes viven en [assets/fonts/](assets/fonts/) en formato web `.woff2`, con sus versiones instalables `.ttf` en [assets/fonts/desktop/](assets/fonts/desktop/) y las licencias **SIL OFL 1.1** en [assets/fonts/licenses/](assets/fonts/licenses/) ([ArkPixel-OFL.txt](assets/fonts/licenses/ArkPixel-OFL.txt), [OpenMono-OFL.txt](assets/fonts/licenses/OpenMono-OFL.txt)).
 
-| Rol | Familia | Archivo en `assets/fonts/` | Peso / Ancho | Uso |
-| :--- | :--- | :--- | :--- | :--- |
-| **Display / UI / Cartuchos** | `Ark Pixel 12px` *(subset ~12 KB)* | `ark-pixel-12px-latin.woff2` | `400` / `100%` | Titulares (`h1`, `h2`), lockups, pestañas, botones y etiquetas de cartucho |
-| **Cuerpo / Técnica / Código** | `OpenMono` | `OpenMono-Regular.woff2` | `400` / `100%` | Párrafos, descripciones, metadatos, pies y código |
-| **Énfasis medio** | `OpenMono` | `OpenMono-Medium.woff2` | `500` / `100%` | Subtítulos técnicos y etiquetas activas |
-| **Énfasis fuerte** | `OpenMono` | `OpenMono-Bold.woff2` | `700` / `100%` | Valores destacados y cabeceras de tabla |
-| **Kickers / Micro-pills** | `OpenMono` | `OpenMono-CondensedBold.woff2` | `700` / `75%` | Cabeceras de sección y micro-pills |
-| **Índices / Slots / Frames** | `OpenMono` | `OpenMono-ExtraCondensedBold.woff2` | `700` / `62.5%` | Numeración (`01`–`06`), `SLOT 01`, contadores y tickers |
+| Rol | Familia | Web (`assets/fonts/`) | Escritorio (`assets/fonts/desktop/`) | Peso / Ancho | Uso |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Display / UI / Cartuchos** | `Ark Pixel 12px` *(v2026.11.10)* | `ark-pixel-12px-latin.woff2` (~12 KB) | `ark-pixel-12px-proportional-latin.ttf` | `400` / `100%` | Titulares (`h1`, `h2`), lockups, pestañas, botones y etiquetas de cartucho |
+| **Cuerpo / Técnica / Código** | `OpenMono` *(v1.002)* | `OpenMono-Regular.woff2` | `OpenMono-Regular.ttf` | `400` / `100%` | Párrafos, descripciones, metadatos, pies y código |
+| **Énfasis medio** | `OpenMono` *(v1.002)* | `OpenMono-Medium.woff2` | `OpenMono-Medium.ttf` | `500` / `100%` | Subtítulos técnicos y etiquetas activas |
+| **Énfasis fuerte** | `OpenMono` *(v1.002)* | `OpenMono-Bold.woff2` | `OpenMono-Bold.ttf` | `700` / `100%` | Valores destacados y cabeceras de tabla |
+| **Kickers / Micro-pills** | `OpenMono` *(v1.002)* | `OpenMono-CondensedBold.woff2` | `OpenMono-CondensedBold.ttf` | `700` / `75%` | Cabeceras de sección y micro-pills |
+| **Índices / Slots / Frames** | `OpenMono` *(v1.002)* | `OpenMono-ExtraCondensedBold.woff2` | `OpenMono-ExtraCondensedBold.ttf` | `700` / `62.5%` | Numeración (`01`–`06`), `SLOT 01`, contadores y tickers |
 
 ### Reglas tipográficas
 
 - **Ligaduras**: desactivar en texto de interfaz (`font-variant-ligatures: none;`) y mantener activas en bloques de código (`code, pre`).
-- **Subset de `Ark Pixel 12px`**: el archivo original de [TakWolf/ark-pixel-font](https://github.com/TakWolf/ark-pixel-font) pesa ~790 KB por incluir CJK completo. El subset de `assets/fonts/ark-pixel-12px-latin.woff2` incluye Latin, acentos, flechas, símbolos geométricos y Hiragana/Katakana en **~12 KB**.
-- Si un proyecto necesita ampliar rangos Unicode, regenerar el subset así:
+- **Subset de `Ark Pixel 12px`**: el archivo completo de [TakWolf/ark-pixel-font](https://github.com/TakWolf/ark-pixel-font) (`assets/fonts/desktop/ark-pixel-12px-proportional-latin.ttf`) incluye CJK completo (~5.1 MB). En web usar siempre el subset de `assets/fonts/ark-pixel-12px-latin.woff2` (~12 KB, Latin + acentos + flechas + símbolos geométricos + Hiragana/Katakana).
+- Si un proyecto web necesita ampliar rangos Unicode, regenerar el subset directamente desde el `.ttf` local del repo:
 
 ```bash
-python3 -m fontTools.subset ark-pixel-12px-proportional-latin.ttf.woff2 \
+python3 -m fontTools.subset assets/fonts/desktop/ark-pixel-12px-proportional-latin.ttf \
   --unicodes="U+0020-007E,U+00A0-00FF,U+2013-2014,U+2022,U+2190-2199,U+25A0-25FF,U+3000-30FF" \
   --flavor=woff2 \
-  --output-file=ark-pixel-12px-latin.woff2
+  --output-file=assets/fonts/ark-pixel-12px-latin.woff2
 ```
 
 - **Raw GitHub**:
