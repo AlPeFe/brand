@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import shutil
 import subprocess
@@ -847,6 +848,132 @@ def render_one(browser: str, name: str, html: str, height: int) -> Path:
     return out_png
 
 
+def data_uri_png(path: Path) -> str:
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def graphics_html() -> tuple[str, int]:
+    P = TOKENS["colors"]["pills"]
+    extra = """
+.sheet { padding: 24px 28px; }
+.hdr {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+}
+.hdr h2 { font-size: 24px; line-height: 1.25; }
+.g-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.g-card {
+  background: var(--tile-bg);
+  border: 1px solid var(--bezel);
+  border-bottom: 3px solid var(--key-shadow);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.g-head { display: flex; justify-content: space-between; align-items: center; }
+.g-stage {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.g-well {
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid var(--well-outline);
+  background: var(--well);
+  box-shadow: var(--well-shadow);
+}
+.g-well img { width: 104px; height: 104px; image-rendering: pixelated; }
+.g-well-label { font-size: 9.5px; color: var(--muted); }
+.g-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 8px; border-top: 1px solid var(--rule);
+  font-size: 11px; color: var(--ink-soft);
+}
+.icon-box {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.icon-box svg { width: 16px; height: 16px; image-rendering: pixelated; display: block; }
+.thermal-strip {
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.thermal-items { display: flex; align-items: center; gap: 12px; }
+.thermal-tile {
+  background: #ffffff;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
+  padding: 6px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.thermal-tile img { width: 52px; height: 52px; image-rendering: pixelated; display: block; }
+.thermal-tile svg { width: 16px; height: 16px; image-rendering: pixelated; display: block; }
+"""
+    specs = [
+        ("OPT", "amber", "X100VI CAD", "Cámara telemétrica"),
+        ("DEV", "lime", "ESP32 + OLED", "Módulo explosionado"),
+        ("AGT", "violet", "Matrix 3×3", "Núcleo isométrico"),
+        ("ARC", "coral", "Rack 2U", "Torre modular"),
+    ]
+    cards_html = []
+    thermal_html = []
+    for code, pill_key, short_name, caption in specs:
+        low = code.lower()
+        p_bg = P[pill_key]["bg"]
+        img_l = data_uri_png(ROOT / "assets" / "3d" / f"{low}-light.png")
+        img_d = data_uri_png(ROOT / "assets" / "3d" / f"{low}-dark.png")
+        img_t = data_uri_png(ROOT / "assets" / "3d" / f"{low}-thermal.png")
+        icon_l = (ROOT / "assets" / "icons-16" / f"icon-{low}-light.svg").read_text(encoding="utf-8")
+        icon_1b = (ROOT / "assets" / "icons-16" / f"icon-{low}-1bit.svg").read_text(encoding="utf-8")
+
+        cards_html.append(
+            f'<div class="g-card">'
+            f'<div class="g-head">'
+            f'<span class="pill-mineral" style="--pill-c:{p_bg}"><span class="pill-dot"></span>{code}</span>'
+            f'<span class="idx" style="font-size:10.5px;color:var(--muted)">{short_name}</span>'
+            f"</div>"
+            f'<div class="g-stage">'
+            f'<div class="g-well"><img src="{img_l}" alt="{code} light"><span class="g-well-label idx">PUTTY</span></div>'
+            f'<div class="g-well dark-scope"><img src="{img_d}" alt="{code} dark"><span class="g-well-label idx">CHARCOAL</span></div>'
+            f"</div>"
+            f'<div class="g-foot">'
+            f'<span class="icon-box">{icon_l}<span>{caption}</span></span>'
+            f'<span class="idx" style="font-size:10px;color:var(--accent-ink)">16² + 144²</span>'
+            f"</div>"
+            f"</div>"
+        )
+        thermal_html.append(
+            f'<div class="thermal-tile">'
+            f'<img src="{img_t}" alt="{code} thermal">'
+            f'<div>{icon_1b}<div class="idx" style="font-size:10px;color:#1e1f1c;margin-top:4px">{code}</div></div>'
+            f"</div>"
+        )
+
+    body = f"""
+<div class="canvas sheet grid-bg">
+  <div class="hdr">
+    <div>
+      <span class="kicker">04 · ORTHOGRAPHIC 3D &amp; 1-BIT BITMAP GRAPHICS</span>
+      <h2 class="pixel">3D ortográfico Bayer 4×4 + iconos 16×16</h2>
+    </div>
+    <span class="key"><span class="idx">BICROMO + ACENTO</span><span>Dither limpio · 0% ruido en rosa</span></span>
+  </div>
+
+  <div class="g-grid">{"".join(cards_html)}</div>
+
+  <div class="well thermal-strip">
+    <div>
+      <div class="kicker">SALIDA 1-BIT PURO · ATKINSON DITHERING (X5H TÉRMICA / ESP32 OLED)</div>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-top:4px;max-width:520px;line-height:1.45">
+        Difusión Atkinson (75% del error) para evitar empastado térmico y mantener blancos limpios. Generación determinista sin dependencias pesadas vía <code>scripts/render_3d_assets.py</code>.
+      </div>
+    </div>
+    <div class="thermal-items">{"".join(thermal_html)}</div>
+  </div>
+</div>
+"""
+    return wrap_html(body, extra), 470
+
+
 def main() -> int:
     browser = find_browser()
     specimens = [
@@ -854,6 +981,7 @@ def main() -> int:
         ("palette", *palette_html()),
         ("typography", *typography_html()),
         ("components", *components_html()),
+        ("graphics", *graphics_html()),
     ]
     for name, html, height in specimens:
         path = render_one(browser, name, html, height)

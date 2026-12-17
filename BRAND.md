@@ -1,4 +1,4 @@
-# Brand Specification: alpefe / polaper (v2.0)
+# Brand Specification: alpefe / polaper (v2.1)
 
 Especificación normativa completa de identidad visual, voz, tipografía, tokens, sistema `Matrix 3×3` y reglas por superficie para `alpefe` / `polaper`. Este archivo es la referencia detallada para agentes de IA y desarrollo; para el resumen visual rápido, ver [README.md](README.md).
 
@@ -153,7 +153,35 @@ Cada producto conserva su nombre propio, sin prefijos forzados. Todo proyecto en
 
 ---
 
-## 6. Aplicación por superficie
+## 6. Gráficos 3D y pixel art 1-bit (sistema dual por línea)
+
+El 3D y los gráficos bitmap actúan como **documentación técnica e instrumento**, nunca como publicidad glossy ni pixel art arcade. Referentes principales: manuales axonométricos de **Teenage Engineering (`OP-XY`)**, vistas explosionadas CAD (**Nothing / FutureDeluxe**), **Lucas Pope (*Obra Dinn*)**, **Runevision (*Surface-Stable Fractal Dithering*)**, **Monome Norns (`128×64` OLED)** y **Panic Playdate**.
+
+### Reglas de 3D ortográfico tramado ([assets/3d/](assets/3d/))
+
+- **Proyección y luz**: cámara estrictamente **ortográfica** (sin fuga dramática; ángulo base `-36° / +28°`), material *clay* mate con una única luz direccional de laboratorio y aristas técnicas de `1px` estilo *Freestyle* (silueta + pliegues).
+- **Dither bicromo + capa de acento separada**: el volumen 3D se trama únicamente en **2 tintas** (`Putty Stone` `#f4f4ef` ↔ `#1e1f1c` en claro; `#f4f5f0` ↔ `#0d0e0c` en oscuro). El rosa de acento (`#8c3964` / `#f2b8d8`) **nunca entra en el dither**: vive en una capa aparte (obturador, LED activo, nodo elevado, cota) para evitar grano sucio.
+- **Algoritmo según soporte**:
+  - **Web, OG cards y READMEs**: **Bayer ordenado `4×4`** (determinista, textura mecánica limpia, <4 KB por PNG a 3×). Mostrar siempre con `image-rendering: pixelated` en múltiplos enteros.
+  - **Impresora térmica (`x5h-printer`) y OLED ESP32 (`128×64`)**: **Atkinson dithering** (descarta el 25% del error para compensar el *thermal bleed* del papel térmico y conservar blancos limpios).
+
+### Reglas de pixel art utilitario `16×16` ([assets/icons-16/](assets/icons-16/))
+
+- Rejilla exacta `16×16` con `shape-rendering="crispEdges"`, siluetas contundentes y espacio negativo limpio (sin *hue-shifting*, glows ni outlines cómic).
+- Variantes generadas por línea: `light`, `dark` y `1bit`.
+- **Regla de movimiento en trama**: si se anima un panel o sprite con dither `2×2`, desplazarlo en **incrementos pares (`2px`)** para evitar parpadeo.
+- **Daemon de hardware**: para dispositivos ESP32/OLED evitar mascotas kawaii; usar la propia `Matrix 3×3` animada (pulso, barrido, alerta invertida) reflejando estado real del sistema.
+
+| Línea | Icono `16×16` 1-bit | Objeto 3D ortográfico (`144²` Bayer `4×4`) |
+| :--- | :--- | :--- |
+| `OPT` | Visor / cámara telemétrica (`icon-opt-*.svg`) | Cámara compacta tipo X100VI con obturador rosa (`opt-*.png`) |
+| `DEV` | Paquete IC con pines (`icon-dev-*.svg`) | Módulo ESP32 + pantalla OLED explosionada (`dev-*.png`) |
+| `AGT` | Matriz 3×3 conectada (`icon-agt-*.svg`) | Núcleo físico isométrico `Matrix 3×3` (`agt-*.png`) |
+| `ARC` | Rack 2U apilado (`icon-arc-*.svg`) | Torre modular self-hosted de 3 blades (`arc-*.png`) |
+
+---
+
+## 7. Aplicación por superficie
 
 ### Repositorios y READMEs de GitHub
 
@@ -190,29 +218,35 @@ Cada producto conserva su nombre propio, sin prefijos forzados. Todo proyecto en
 
 ---
 
-## 7. Pipeline determinista y validación
+## 8. Pipeline determinista y validación
 
-`tokens/tokens.json` es la única fuente de verdad; CSS, SVGs y specimens se derivan de él:
+`tokens/tokens.json` es la única fuente de verdad; CSS, SVGs, activos 3D/bitmap, tarjetas OG y specimens se derivan de él:
 
 ```bash
 # 1. Regenerar tokens/tokens.css y SVGs Matrix 3x3 desde tokens/tokens.json
 python3 scripts/build_tokens.py
 
-# 2. Verificar que los artefactos generados estén al día
-python3 scripts/build_tokens.py --check
+# 2. Regenerar iconos 16x16 1-bit y renders 3D ortográficos (Bayer 4x4 + Atkinson)
+python3 scripts/render_3d_assets.py
 
-# 3. Auditar contrastes WCAG AA/AAA y planos de tokens.json + validar hex en archivos UI
+# 3. Verificar sincronización y auditar contrastes WCAG AA/AAA + hex en archivos UI
+python3 scripts/build_tokens.py --check
 python3 scripts/check_brand.py --tokens tokens/tokens.json --audit-tokens <archivos-ui...>
 
-# 4. Regenerar las láminas del README (leen directamente de tokens.json y tokens.css)
+# 4. Regenerar las láminas del README
 python3 scripts/render_specimens.py
+
+# 5. Generar una tarjeta OG / cabecera de repositorio (1200x630 a 2x HiDPI)
+python3 scripts/render_repo_card.py --line OPT --name fuji-ptp-android \
+  --desc "Control USB/PTP y transferencia directa para Fujifilm X100VI." \
+  --meta "KOTLIN · USB/PTP · X100VI" --theme dark --out card.png
 ```
 
 - **Integración con agentes (`AlPeFe/agent-skills`)**: la skill [`brand-guidelines`](https://github.com/AlPeFe/agent-skills/tree/main/skills/brand-guidelines) apunta directamente a este repositorio.
 
 ---
 
-## 8. Checklist antes de publicar
+## 9. Checklist antes de publicar
 
 - [ ] Todos los colores salen de `tokens/tokens.json` o variables CSS (`check_brand.py --audit-tokens` en verde).
 - [ ] `tokens/tokens.css` y `assets/matrix/*.svg` sincronizados (`build_tokens.py --check` en verde).
