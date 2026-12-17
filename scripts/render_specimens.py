@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Render high-DPI PNG brand specimens from real tokens.css and local .woff2 fonts."""
+"""Render high-DPI PNG brand specimens dynamically from tokens.json, tokens.css and local .woff2 fonts."""
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -14,7 +15,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "assets" / "specimens"
 FONTS_DIR = ROOT / "assets" / "fonts"
-TOKENS_CSS = (ROOT / "tokens" / "tokens.css").read_text(encoding="utf-8")
+TOKENS_JSON_PATH = ROOT / "tokens" / "tokens.json"
+TOKENS_CSS_PATH = ROOT / "tokens" / "tokens.css"
+TOKENS = json.loads(TOKENS_JSON_PATH.read_text(encoding="utf-8"))
+TOKENS_CSS = TOKENS_CSS_PATH.read_text(encoding="utf-8")
 
 
 def find_browser() -> str:
@@ -25,14 +29,75 @@ def find_browser() -> str:
     raise RuntimeError("No se encontró chromium/google-chrome en PATH")
 
 
+def dark_scope_css(data: dict) -> str:
+    d = data["colors"]["dark"]
+    ink_dark = data["colors"]["pills"]["inkDark"]
+    return f"""
+.dark-scope {{
+  --bg: {d['bg'].lower()};
+  --band-bg: {d['bandBg'].lower()};
+  --surface: {d['surface'].lower()};
+  --note-bg: {d['noteBg'].lower()};
+  --tile-bg: {d['tileBg'].lower()};
+  --well-bg: {d['wellBg'].lower()};
+  --key-shadow: {d['keyShadow'].lower()};
+  --ink: {d['ink'].lower()};
+  --ink-soft: {d['inkSoft'].lower()};
+  --muted: {d['muted'].lower()};
+  --accent: {d['accent'].lower()};
+  --accent-fill: {d['accentFill'].lower()};
+  --accent-on-fill: {d['accentOnFill'].lower()};
+  --accent-ink: {d['accentInk'].lower()};
+  --accent-ring: {d['accentRing']};
+  --led: {d['led'].lower()};
+  --led-ink: {d['ledInk'].lower()};
+  --danger: {d['danger'].lower()};
+  --grid-line: {d['gridLine']};
+  --well: {d['well'].lower()};
+  --well-border: {d['wellBorder']};
+  --well-outline: {d['wellOutline']};
+  --well-shadow: {d['wellShadow']};
+  --bezel: {d['bezel']};
+  --bezel-hi: {d['bezelHi']};
+  --tile-border: {d['tileBorder']};
+  --rule: {d['rule']};
+  --rule-strong: {d['ruleStrong']};
+  --hover: {d['hover']};
+  --pill-ink-bg: {ink_dark['bg'].lower()};
+  --pill-ink-ink: {ink_dark['ink'].lower()};
+  color: var(--ink);
+}}
+"""
+
+
+def matrix_svg_inline(pattern: list[int], accent_hex: str, size: int = 24) -> str:
+    mark = TOKENS["colors"]["mark"]
+    coords = [7.0, 13.75, 20.5]
+    rects = [
+        f'<rect x="0.5" y="0.5" width="31" height="31" rx="6" fill="{mark["housing"].lower()}" stroke="rgba(244,244,239,0.20)" stroke-width="1"/>'
+    ]
+    for idx, val in enumerate(pattern):
+        row, col = divmod(idx, 3)
+        x, y = coords[col], coords[row]
+        if val == 0:
+            rects.append(f'<rect x="{x:g}" y="{y:g}" width="4.5" height="4.5" rx="1" fill="{mark["pixelOn"].lower()}" opacity="0.28"/>')
+        elif val == 1:
+            rects.append(f'<rect x="{x:g}" y="{y:g}" width="4.5" height="4.5" rx="1" fill="{mark["pixelOn"].lower()}"/>')
+        else:
+            rects.append(f'<rect x="{x:g}" y="{y:g}" width="4.5" height="4.5" rx="1" fill="{accent_hex.lower()}"/>')
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">{"".join(rects)}</svg>'
+
+
 BASE_CSS = (
     TOKENS_CSS.replace("../assets/fonts/", f"file://{FONTS_DIR}/")
+    + dark_scope_css(TOKENS)
     + """
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   background: transparent;
   font-family: var(--font-mono);
   font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   color: var(--ink);
 }
@@ -40,8 +105,8 @@ code, pre { font-variant-ligatures: normal; }
 .canvas {
   width: 1200px;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid rgba(28, 29, 26, 0.22);
+  border-radius: var(--radius-frame);
+  border: 1px solid var(--rule-strong);
   background: var(--bg);
 }
 .grid-bg {
@@ -49,16 +114,21 @@ code, pre { font-variant-ligatures: normal; }
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-size: var(--grid-cell) var(--grid-cell);
 }
-.pixel { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.01em; }
+.pixel {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+}
 .kicker {
   font-family: var(--font-mono);
   font-weight: 700;
   font-stretch: 75%;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
 }
 .idx {
@@ -70,32 +140,55 @@ code, pre { font-variant-ligatures: normal; }
 }
 .led {
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
   background: var(--led);
-  box-shadow: 0 0 6px var(--led);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--led) 22%, transparent);
   vertical-align: middle;
 }
-.pill {
+.pill-solid {
   display: inline-flex;
   align-items: center;
-  padding: 3px 8px;
-  border-radius: 4px;
+  padding: 3px 7px;
+  border-radius: var(--radius-xs);
   font-family: var(--font-mono);
   font-weight: 700;
   font-stretch: 75%;
   font-size: 11px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1.1;
+}
+.pill-mineral {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-stretch: 75%;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  border: 1px solid var(--bezel);
+  background: color-mix(in srgb, var(--pill-c) 18%, var(--surface));
+  color: var(--ink);
+}
+.pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--pill-c);
 }
 .key {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 12px;
-  border-radius: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
   background: var(--tile-bg);
   border: 1px solid var(--bezel);
   border-bottom: 2px solid var(--key-shadow);
@@ -106,32 +199,8 @@ code, pre { font-variant-ligatures: normal; }
 .well {
   background: var(--well);
   border: 1px solid var(--well-outline);
-  box-shadow: inset 0 1px 0 var(--well-border);
-  border-radius: 12px;
-}
-.dark-scope {
-  --bg: #161715;
-  --band-bg: #111210;
-  --surface: #20221e;
-  --tile-bg: #1d1f1c;
-  --key-shadow: #0a0b09;
-  --ink: #e8e9e3;
-  --ink-soft: #b6b8b0;
-  --muted: #82857c;
-  --accent: #5aa2ff;
-  --led: #49d18e;
-  --danger: #f25f3a;
-  --grid-line: rgba(235, 236, 230, 0.055);
-  --well: rgba(34, 36, 32, 0.78);
-  --well-border: rgba(255, 255, 255, 0.08);
-  --well-outline: rgba(235, 236, 230, 0.14);
-  --bezel: rgba(235, 236, 230, 0.15);
-  --bezel-hi: rgba(255, 255, 255, 0.07);
-  --tile-border: rgba(235, 236, 230, 0.14);
-  --rule: rgba(235, 236, 230, 0.12);
-  --pill-ink-bg: #e8e9e3;
-  --pill-ink-ink: #141513;
-  color: var(--ink);
+  box-shadow: var(--well-shadow);
+  border-radius: var(--radius-md);
 }
 """
 )
@@ -155,92 +224,106 @@ def wrap_html(body: str, extra_css: str = "") -> str:
 
 
 def hero_html() -> tuple[str, int]:
-    extra = """
-.hero {
+    L = TOKENS["colors"]["light"]
+    D = TOKENS["colors"]["dark"]
+    P = TOKENS["colors"]["pills"]
+    brand_svg = matrix_svg_inline(TOKENS["matrix3x3"]["brand"], TOKENS["colors"]["mark"]["pixelAccent"], 22)
+
+    extra = f"""
+.hero {{
   display: grid;
-  grid-template-columns: 1fr 14px 1fr;
-  height: 360px;
-}
-.deck {
-  padding: 28px 34px;
+  grid-template-columns: 1fr 12px 1fr;
+  height: 396px;
+}}
+.deck {{
+  padding: 24px 30px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-}
-.hinge {
-  background: linear-gradient(90deg, #b5b7ae 0%, #7d8077 48%, #2a2c28 52%, #0a0b09 100%);
+}}
+.hinge {{
+  background: linear-gradient(90deg, {L['keyShadow']} 0%, #7d8077 48%, #262824 52%, {D['keyShadow']} 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 0;
-}
-.hinge-tag {
+  padding: 18px 0;
+}}
+.hinge-tag {{
   font-family: var(--font-mono);
   font-weight: 700;
   font-stretch: 62.5%;
   font-size: 10px;
-  color: #e8e9e3;
-  background: rgba(20, 21, 19, 0.72);
+  color: {D['ink']};
+  background: rgba(20, 21, 19, 0.78);
   padding: 3px 2px;
-  border-radius: 3px;
-}
-.topbar {
+  border-radius: 2px;
+}}
+.topbar {{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
   border-bottom: 1px solid var(--rule);
   padding-bottom: 10px;
-}
-.status { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); }
-.title-block { margin: 16px 0; }
-.brand-title { font-size: 42px; line-height: 1.15; color: var(--ink); margin-bottom: 10px; }
-.brand-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.5; max-width: 470px; }
-.mode-tag {
+}}
+.brand-lockup {{ display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }}
+.status {{ display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); }}
+.screen-well {{
+  padding: 18px 20px;
+  margin: 14px 0;
+}}
+.mode-row {{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 11px;
+}}
+.mode-tag {{
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
-  border-radius: 5px;
-  background: var(--well);
-  border: 1px solid var(--well-outline);
-  font-size: 11px;
-  color: var(--ink-soft);
-  margin-bottom: 14px;
-}
-.swatch-dot {
-  width: 10px; height: 10px; border-radius: 3px;
+  gap: 7px;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
   border: 1px solid var(--bezel);
-}
-.key-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.key-focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 1px 0 var(--bezel-hi);
-}
+  color: var(--ink-soft);
+}}
+.swatch-dot {{
+  width: 9px; height: 9px; border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+}}
+.brand-title {{ font-size: 36px; line-height: 1.2; color: var(--ink); margin-bottom: 8px; }}
+.brand-sub {{ font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; max-width: 470px; }}
+.key-row {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }}
+.key-focus {{
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 2px var(--accent-ring), inset 0 1px 0 var(--bezel-hi);
+}}
 """
-    body = """
+    body = f"""
 <div class="canvas hero">
   <section class="deck grid-bg">
     <div class="topbar">
-      <span class="idx">42.8°N · BRAND SYSTEM</span>
+      <span class="brand-lockup">{brand_svg}<span class="idx">42.8°N // BRAND v{TOKENS['version']}</span></span>
       <span class="status"><span class="led"></span><span class="idx">ONLINE</span></span>
     </div>
-    <div class="title-block">
-      <div class="mode-tag">
-        <span class="swatch-dot" style="background:#d9dad3"></span>
-        <span>PUTTY STONE · #D9DAD3</span>
+    <div class="well screen-well">
+      <div class="mode-row">
+        <span class="mode-tag"><span class="swatch-dot" style="background:{L['bg']}"></span><span>PUTTY STONE · {L['bg']}</span></span>
+        <span class="idx" style="color:var(--accent-ink)">ACCENT {L['accentInk']}</span>
       </div>
       <h1 class="pixel brand-title">alpefe / polaper</h1>
-      <p class="brand-sub">Calma Japandi mate + interfaz táctil NDS/3DS. Identidad visual, tokens y fuentes locales para todos los productos.</p>
+      <p class="brand-sub">Hardware táctil japonés Y2K + calma Japandi mate. Rigor de instrumento, fuentes locales y cero ruido.</p>
     </div>
     <div class="key-row">
-      <span class="key key-focus"><span class="pill" style="background:#f4d35e;color:#1c190c">OPT</span><span class="pixel">Optics</span></span>
-      <span class="key"><span class="pill" style="background:#a3e67a;color:#111f0a">DEV</span><span class="pixel">Hardware</span></span>
-      <span class="key"><span class="pill" style="background:#c6b5ff;color:#171029">AGT</span><span class="pixel">Agents</span></span>
-      <span class="key"><span class="pill" style="background:#f58a6c;color:#1c0f0c">ARC</span><span class="pixel">Systems</span></span>
+      <span class="key key-focus"><span class="pill-mineral" style="--pill-c:{P['amber']['bg']}"><span class="pill-dot"></span>OPT</span><span>Optics</span></span>
+      <span class="key"><span class="pill-mineral" style="--pill-c:{P['lime']['bg']}"><span class="pill-dot"></span>DEV</span><span>Hardware</span></span>
+      <span class="key"><span class="pill-mineral" style="--pill-c:{P['violet']['bg']}"><span class="pill-dot"></span>AGT</span><span>Agents</span></span>
+      <span class="key"><span class="pill-mineral" style="--pill-c:{P['coral']['bg']}"><span class="pill-dot"></span>ARC</span><span>Systems</span></span>
     </div>
   </section>
 
@@ -251,119 +334,122 @@ def hero_html() -> tuple[str, int]:
 
   <section class="deck grid-bg dark-scope">
     <div class="topbar">
-      <span class="idx">ARK PIXEL 12PX + OPENMONO</span>
+      <span class="brand-lockup">{brand_svg}<span class="idx">ARK PIXEL 12PX + OPENMONO</span></span>
       <span class="status"><span class="led"></span><span class="idx">SIL OFL 1.1</span></span>
     </div>
-    <div class="title-block">
-      <div class="mode-tag">
-        <span class="swatch-dot" style="background:#161715"></span>
-        <span>ANODIZED CHARCOAL · #161715</span>
+    <div class="well screen-well">
+      <div class="mode-row">
+        <span class="mode-tag"><span class="swatch-dot" style="background:{D['bg']}"></span><span>ANODIZED CHARCOAL · {D['bg']}</span></span>
+        <span class="idx" style="color:var(--accent-ink)">WELL {D['wellBg']}</span>
       </div>
       <h1 class="pixel brand-title">alpefe / polaper</h1>
-      <p class="brand-sub">Cero marketing, cero Google Fonts, cero colores puros. Ingeniería práctica en .NET, Rust, IA, hardware y fotografía.</p>
+      <p class="brand-sub">Cero marketing, cero CDN, cero métricas inventadas. Ingeniería práctica en .NET, Rust, IA, hardware y fotografía.</p>
     </div>
     <div class="key-row">
-      <span class="key"><span class="idx" style="color:var(--accent)">FOCUS</span><span>#5AA2FF</span></span>
-      <span class="key"><span class="led"></span><span>#49D18E</span></span>
+      <span class="key key-focus"><span class="idx" style="color:var(--accent-ink)">FOCUS</span><span>{D['accentInk']}</span></span>
+      <span class="key"><span class="led"></span><span>{D['led']}</span></span>
+      <span class="key"><span class="idx" style="color:var(--muted)">GRID</span><span>24 PX</span></span>
       <span class="key"><span class="idx" style="color:var(--muted)">SUBSET</span><span>12 KB</span></span>
-      <span class="key"><span class="idx" style="color:var(--muted)">ZERO CDN</span><span>WOFF2</span></span>
     </div>
   </section>
 </div>
 """
-    return wrap_html(body, extra), 360
+    return wrap_html(body, extra), 396
 
 
 def palette_html() -> tuple[str, int]:
+    L = TOKENS["colors"]["light"]
+    D = TOKENS["colors"]["dark"]
+    P = TOKENS["colors"]["pills"]
+
     extra = """
-.sheet { padding: 26px 28px; background: var(--bg); }
+.sheet { padding: 24px 28px; background: var(--bg); }
 .hdr {
   display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+  margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
 }
-.hdr h2 { font-size: 20px; }
+.hdr h2 { font-size: 24px; line-height: 1.25; }
 .no-pure {
   font-size: 11px; color: var(--ink-soft); background: var(--surface);
-  border: 1px solid var(--bezel); border-radius: 5px; padding: 4px 10px;
+  border: 1px solid var(--bezel); border-radius: var(--radius-sm); padding: 4px 10px;
 }
-.no-pure b { color: #f25f3a; }
-.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.no-pure b { color: var(--danger); }
+.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 .theme-card {
-  border-radius: 13px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--bezel);
   border-bottom: 3px solid var(--key-shadow);
-  padding: 18px;
+  padding: 16px;
   background: var(--bg);
 }
 .theme-hdr {
   display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
-.theme-title { font-size: 16px; color: var(--ink); }
-.swatch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.theme-title { font-size: 24px; line-height: 1.1; color: var(--ink); }
+.swatch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
 .sw {
   background: var(--surface);
   border: 1px solid var(--bezel);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
-.sw-color { height: 42px; border-bottom: 1px solid var(--bezel); }
-.sw-meta { padding: 6px 7px; }
-.sw-tok { font-size: 10px; font-weight: 700; color: var(--ink); display: block; white-space: nowrap; }
-.sw-hex { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; }
-.pills-tray { padding: 16px 18px; }
-.pills-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 12px; }
+.sw-color { height: 36px; border-bottom: 1px solid var(--bezel); }
+.sw-meta { padding: 5px 6px; }
+.sw-tok { font-size: 9px; font-weight: 700; font-stretch: 75%; letter-spacing: 0.01em; color: var(--ink); display: block; white-space: nowrap; }
+.sw-hex { font-size: 9.5px; color: var(--muted); display: block; margin-top: 2px; }
+.pills-tray { padding: 14px 16px; }
+.pills-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 9px; margin-top: 10px; }
 .pill-card {
   background: var(--tile-bg);
   border: 1px solid var(--bezel);
   border-bottom: 2px solid var(--key-shadow);
-  border-radius: 9px;
-  padding: 10px;
+  border-radius: var(--radius-md);
+  padding: 9px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
-.pill-sample {
-  display: inline-flex; justify-content: center; align-items: center;
-  padding: 5px 8px; border-radius: 5px;
-  font-weight: 700; font-stretch: 75%; font-size: 12px; letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.pill-hex { font-size: 10px; color: var(--muted); line-height: 1.35; }
-.pill-dom { font-size: 10.5px; color: var(--ink-soft); line-height: 1.3; }
+.pill-samples { display: flex; flex-direction: column; gap: 5px; }
+.pill-hex { font-size: 9.5px; color: var(--muted); line-height: 1.35; }
+.pill-dom { font-size: 10px; color: var(--ink-soft); line-height: 1.3; }
 """
     light_swatches = [
-        ("--bg", "#D9DAD3"),
-        ("--band-bg", "#D3D4CD"),
-        ("--surface", "#F4F4EF"),
-        ("--tile-bg", "#F6F6F2"),
-        ("--key-shadow", "#B5B7AE"),
-        ("--ink", "#1E1F1C"),
-        ("--ink-soft", "#43453F"),
-        ("--muted", "#676962"),
-        ("--accent", "#2B7DE9"),
-        ("--led", "#2AA36B"),
+        ("--bg", L["bg"]),
+        ("--surface", L["surface"]),
+        ("--well-bg", L["wellBg"]),
+        ("--tile-bg", L["tileBg"]),
+        ("--key-shadow", L["keyShadow"]),
+        ("--ink", L["ink"]),
+        ("--ink-soft", L["inkSoft"]),
+        ("--muted", L["muted"]),
+        ("--accent-fill", L["accentFill"]),
+        ("--accent-ink", L["accentInk"]),
+        ("--led-ink", L["ledInk"]),
+        ("--danger", L["danger"]),
     ]
     dark_swatches = [
-        ("--bg", "#161715"),
-        ("--band-bg", "#111210"),
-        ("--surface", "#20221E"),
-        ("--tile-bg", "#1D1F1C"),
-        ("--key-shadow", "#0A0B09"),
-        ("--ink", "#E8E9E3"),
-        ("--ink-soft", "#B6B8B0"),
-        ("--muted", "#82857C"),
-        ("--accent", "#5AA2FF"),
-        ("--led", "#49D18E"),
+        ("--bg", D["bg"]),
+        ("--surface", D["surface"]),
+        ("--well-bg", D["wellBg"]),
+        ("--tile-bg", D["tileBg"]),
+        ("--key-shadow", D["keyShadow"]),
+        ("--ink", D["ink"]),
+        ("--ink-soft", D["inkSoft"]),
+        ("--muted", D["muted"]),
+        ("--accent-fill", D["accentFill"]),
+        ("--accent-ink", D["accentInk"]),
+        ("--led", D["led"]),
+        ("--danger", D["danger"]),
     ]
-    pills = [
-        ("AMBER", "#F4D35E", "#1C190C", "Óptica, cámara, Kotlin, Python"),
-        ("CORAL", "#F58A6C", "#1C0F0C", "Rust, CLI, utilidades"),
-        ("LIME", "#A3E67A", "#111F0A", "Hardware, ESP32, nativo"),
-        ("SKY", "#8CC8FF", "#0B1929", "Privados, drivers, infra"),
-        ("TEAL", "#7EE0C6", "#0A1F1A", ".NET / C#, datos, memoria"),
-        ("VIOLET", "#C6B5FF", "#171029", "IA, PyTorch, LoRA, MCP"),
-        ("INK", "#262823", "#F4F5F0", "Toolkits, shell, skills"),
+    pill_rows = [
+        ("AMBER", P["amber"]["bg"], P["amber"]["ink"], "Óptica, cámara, Kotlin, Python"),
+        ("CORAL", P["coral"]["bg"], P["coral"]["ink"], "Rust, CLI, utilidades"),
+        ("LIME", P["lime"]["bg"], P["lime"]["ink"], "Hardware, ESP32, nativo"),
+        ("SKY", P["sky"]["bg"], P["sky"]["ink"], "Privados, drivers, infra"),
+        ("TEAL", P["teal"]["bg"], P["teal"]["ink"], ".NET / C#, datos, memoria"),
+        ("VIOLET", P["violet"]["bg"], P["violet"]["ink"], "IA, PyTorch, LoRA, MCP"),
+        ("INK", P["inkLight"]["bg"], P["inkLight"]["ink"], "Toolkits, shell, skills"),
     ]
 
     def render_swatches(items: list[tuple[str, str]]) -> str:
@@ -375,28 +461,31 @@ def palette_html() -> tuple[str, int]:
 
     pills_html = "".join(
         f'<div class="pill-card">'
-        f'<span class="pill-sample" style="background:{bg};color:{ink}">{name}</span>'
+        f'<div class="pill-samples">'
+        f'<span class="pill-mineral" style="--pill-c:{bg};justify-content:center"><span class="pill-dot"></span>{name}</span>'
+        f'<span class="pill-solid" style="background:{bg};color:{ink};justify-content:center">{name}</span>'
+        f"</div>"
         f'<div class="pill-hex">bg {bg}<br>ink {ink}</div>'
         f'<div class="pill-dom">{dom}</div>'
         f"</div>"
-        for name, bg, ink, dom in pills
+        for name, bg, ink, dom in pill_rows
     )
 
     body = f"""
 <div class="canvas sheet grid-bg">
   <div class="hdr">
     <div>
-      <span class="kicker">01 · COLOR SYSTEM</span>
-      <h2 class="pixel">Superficies mate + color funcional</h2>
+      <span class="kicker">01 · COLOR SYSTEM · WCAG AA/AAA VERIFIED</span>
+      <h2 class="pixel">Superficies mate + acento calibrado</h2>
     </div>
-    <div class="no-pure"><b>✕</b> Nunca fondos #FFFFFF ni #000000 · Danger <b>#F25F3A</b></div>
+    <div class="no-pure"><b>✕</b> Nunca #FFFFFF ni #000000 · Danger <b>{L['danger']}</b> / <b>{D['danger']}</b></div>
   </div>
 
   <div class="themes">
     <div class="theme-card">
       <div class="theme-hdr">
         <span class="pixel theme-title">Putty Stone</span>
-        <span class="idx" style="color:var(--muted)">LIGHT MODE DEFAULT</span>
+        <span class="idx" style="color:var(--muted)">LIGHT MODE · AA+</span>
       </div>
       <div class="swatch-grid">{render_swatches(light_swatches)}</div>
     </div>
@@ -404,7 +493,7 @@ def palette_html() -> tuple[str, int]:
     <div class="theme-card dark-scope">
       <div class="theme-hdr">
         <span class="pixel theme-title">Anodized Charcoal</span>
-        <span class="idx" style="color:var(--muted)">DARK MODE · PREFERS-COLOR-SCHEME</span>
+        <span class="idx" style="color:var(--muted)">DARK MODE · OLED WELL</span>
       </div>
       <div class="swatch-grid">{render_swatches(dark_swatches)}</div>
     </div>
@@ -412,101 +501,100 @@ def palette_html() -> tuple[str, int]:
 
   <div class="well pills-tray">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <span class="kicker">MICRO-PILLS DE DOMINIO / STACK (ÚNICO COLOR REPETIDO)</span>
+      <span class="kicker">MICRO-PILLS MINERALES (OKLCH) · TINTADA EN CATÁLOGO / SÓLIDA EN ICONO</span>
       <span class="idx" style="font-size:11px;color:var(--muted)">OPENMONO CONDENSEDBOLD · 75%</span>
     </div>
     <div class="pills-grid">{pills_html}</div>
   </div>
 </div>
 """
-    return wrap_html(body, extra), 525
+    return wrap_html(body, extra), 560
 
 
 def typography_html() -> tuple[str, int]:
-    extra = """
-.sheet { padding: 26px 28px; }
-.hdr {
+    D = TOKENS["colors"]["dark"]
+    P = TOKENS["colors"]["pills"]
+    extra = f"""
+.sheet {{ padding: 24px 28px; }}
+.hdr {{
   display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
-}
-.hdr h2 { font-size: 20px; }
-.cols { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
-.panel {
+  margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+}}
+.hdr h2 {{ font-size: 24px; line-height: 1.25; }}
+.cols {{ display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }}
+.panel {{
   background: var(--tile-bg);
   border: 1px solid var(--bezel);
   border-bottom: 3px solid var(--key-shadow);
-  border-radius: 13px;
-  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-}
-.panel-top {
+}}
+.panel-top {{
   display: flex; justify-content: space-between; align-items: center;
   border-bottom: 1px solid var(--rule); padding-bottom: 10px;
-}
-.big-pixel { font-size: 36px; line-height: 1.2; color: var(--ink); }
-.glyphs {
-  background: var(--well);
-  border: 1px solid var(--well-outline);
-  border-radius: 8px;
+}}
+.big-pixel {{ font-size: 36px; line-height: 1.2; color: var(--ink); }}
+.glyphs {{
   padding: 12px 14px;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.75;
   color: var(--ink-soft);
-}
-.role-row {
-  display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: baseline;
+}}
+.scale-strip {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
+.role-row {{
+  display: grid; grid-template-columns: 152px 1fr; gap: 10px; align-items: baseline;
   padding: 8px 0; border-bottom: 1px solid var(--rule);
-}
-.role-row:last-child { border-bottom: none; padding-bottom: 0; }
-.role-label { font-size: 10.5px; color: var(--muted); }
-.sample-reg { font-size: 13.5px; font-weight: 400; color: var(--ink); line-height: 1.45; }
-.sample-bold { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-.sample-cond { font-size: 13px; font-weight: 700; font-stretch: 75%; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
-.sample-xcond { font-size: 19px; font-weight: 700; font-stretch: 62.5%; letter-spacing: 0.06em; color: var(--ink); white-space: nowrap; }
-.code-chip {
-  background: #161715; color: #e8e9e3;
-  border-radius: 8px; padding: 10px 14px; font-size: 12.5px;
-  border: 1px solid rgba(28, 29, 26, 0.25);
+}}
+.role-row:last-child {{ border-bottom: none; padding-bottom: 0; }}
+.role-label {{ font-size: 10.5px; color: var(--muted); }}
+.sample-reg {{ font-size: 13px; font-weight: 400; color: var(--ink); line-height: 1.5; }}
+.sample-bold {{ font-size: 13px; font-weight: 700; color: var(--ink); }}
+.sample-cond {{ font-size: 12.5px; font-weight: 700; font-stretch: 75%; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }}
+.sample-xcond {{ font-size: 18px; font-weight: 700; font-stretch: 62.5%; letter-spacing: 0.06em; color: var(--ink); white-space: nowrap; }}
+.code-chip {{
+  background: {D['wellBg']}; color: {D['ink']};
+  border-radius: var(--radius-md); padding: 10px 14px; font-size: 12px;
+  border: 1px solid var(--rule-strong);
   display: flex; justify-content: space-between; align-items: center;
-}
+}}
 """
-    body = """
+    body = f"""
 <div class="canvas sheet grid-bg">
   <div class="hdr">
     <div>
-      <span class="kicker">02 · SELF-HOSTED TYPOGRAPHY</span>
-      <h2 class="pixel">Ark Pixel 12px + OpenMono (0 KB CDN)</h2>
+      <span class="kicker">02 · SELF-HOSTED TYPOGRAPHY · INTEGER PIXEL GRID</span>
+      <h2 class="pixel">Ark Pixel 12px + OpenMono</h2>
     </div>
-    <span class="key"><span class="idx">WOFF2 LOCAL</span><span>font-display: swap · SIL OFL 1.1</span></span>
+    <span class="key"><span class="idx">WOFF2 LOCAL</span><span>12 / 24 / 36 / 48 PX · TABULAR-NUMS</span></span>
   </div>
 
   <div class="cols">
     <div class="panel">
       <div class="panel-top">
-        <span class="kicker">DISPLAY · UI · CARTUCHOS</span>
-        <span class="pill" style="background:#f4d35e;color:#1c190c">~12 KB SUBSET</span>
+        <span class="kicker">DISPLAY · LOCKUPS · TITULARES CORTOS</span>
+        <span class="pill-solid" style="background:{P['amber']['bg']};color:{P['amber']['ink']}">~12 KB SUBSET</span>
       </div>
       <div class="pixel big-pixel">Ark Pixel 12px<br>alpefe / 42.8°N</div>
-      <div class="pixel glyphs">
-        ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br>
-        abcdefghijklmnñopqrstuvwxyz 0123456789<br>
-        ← ↑ → ↓ ■ ▲ ● ◆ あいう カタカナ
+      <div class="well pixel glyphs">
+        ABCDEFGHIJKLMNÑOPQRSTUVWXYZ · 0123456789<br>
+        abcdefghijklmnñopqrstuvwxyz · ← ↑ → ↓ ■ ▲ ● ◆<br>
+        あいうえお カタカナ · Múltiplos estrictos: 12px · 24px · 36px · 48px
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="key"><span class="pixel">Proyectos</span></span>
-        <span class="key"><span class="pixel">Fotos</span></span>
-        <span class="key" style="border-color:var(--accent)"><span class="pixel">SLOT 01</span></span>
-        <span class="key"><span class="pixel">GitHub →</span></span>
+      <div class="scale-strip">
+        <span class="key"><span class="pixel" style="font-size:12px">12px · UI</span></span>
+        <span class="key" style="border-color:var(--accent-ink);box-shadow:0 0 0 2px var(--accent-ring)"><span class="pixel" style="font-size:12px">SLOT 01</span></span>
+        <span class="key"><span class="pixel" style="font-size:24px;line-height:1">24px</span></span>
       </div>
     </div>
 
     <div class="panel">
       <div class="panel-top">
-        <span class="kicker">CUERPO · CÓDIGO · KICKERS · ÍNDICES</span>
-        <span class="pill" style="background:#262823;color:#f4f5f0">OPENMONO ×5</span>
+        <span class="kicker">CUERPO · CÓDIGO · KICKERS · TELEMETRÍA</span>
+        <span class="pill-solid" style="background:{P['inkLight']['bg']};color:{P['inkLight']['ink']}">OPENMONO ×5</span>
       </div>
       <div>
         <div class="role-row">
@@ -528,173 +616,200 @@ def typography_html() -> tuple[str, int]:
       </div>
       <div class="code-chip">
         <code>ui: ligatures none &nbsp;|&nbsp; code: a != b -&gt; c === d</code>
-        <span class="idx" style="color:#49d18e">LOCAL</span>
+        <span class="idx" style="color:{D['led']}">LOCAL</span>
       </div>
     </div>
   </div>
 </div>
 """
-    return wrap_html(body, extra), 445
+    return wrap_html(body, extra), 456
 
 
 def components_html() -> tuple[str, int]:
+    L = TOKENS["colors"]["light"]
+    P = TOKENS["colors"]["pills"]
+    M = TOKENS["matrix3x3"]["lines"]
+
     extra = """
-.sheet { padding: 26px 28px; }
+.sheet { padding: 24px 28px; }
 .hdr {
   display: flex; justify-content: space-between; align-items: baseline;
-  margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
 }
-.hdr h2 { font-size: 20px; }
+.hdr h2 { font-size: 24px; line-height: 1.25; }
 .tactile-bar {
-  padding: 16px 18px;
+  padding: 14px 16px;
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 16px;
-  margin-bottom: 18px;
+  grid-template-columns: 1.38fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 .btn-showcase { display: flex; flex-direction: column; gap: 10px; }
-.btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .btn-tactile {
-  padding: 8px 14px;
-  border-radius: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
   background: var(--tile-bg);
   border: 1px solid var(--bezel);
   border-bottom: 2px solid var(--key-shadow);
   box-shadow: inset 0 1px 0 var(--bezel-hi);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--ink);
 }
-.btn-hover { transform: translateY(-2px); border-bottom-width: 3px; }
+.btn-hover { transform: translateY(-1px); border-color: var(--rule-strong); }
 .btn-active { transform: translateY(1px); border-bottom-width: 1px; background: var(--surface); }
 .btn-focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 2px var(--accent-ring), inset 0 1px 0 var(--bezel-hi);
 }
 .btn-primary {
-  background: var(--accent); color: #f6f6f2; border-color: #1e5fb8; border-bottom: 2px solid #16488d;
+  background: var(--accent-fill);
+  color: var(--accent-on-fill);
+  border-color: var(--accent-ink);
+  border-bottom: 2px solid var(--accent-ink);
+  font-weight: 700;
 }
-.spec-pills { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.btn-disabled {
+  opacity: 0.45;
+  border-bottom-width: 1px;
+  box-shadow: none;
+}
+.input-well {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--well-outline);
+  box-shadow: inset 0 1px 2px rgba(28, 29, 26, 0.10);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.spec-pills { display: flex; gap: 6px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); }
 .spec-pills span {
   background: var(--surface); border: 1px solid var(--bezel);
-  padding: 3px 8px; border-radius: 5px;
+  padding: 3px 7px; border-radius: var(--radius-xs);
 }
 .icon-showcase {
   background: var(--surface);
   border: 1px solid var(--bezel);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 8px;
 }
-.icon-row { display: flex; gap: 12px; align-items: center; }
-.app-icon {
-  width: 44px; height: 44px; border-radius: 11px;
-  display: flex; align-items: center; justify-content: center;
-  border: 1px solid rgba(28, 29, 26, 0.16);
-  border-bottom: 2px solid rgba(28, 29, 26, 0.28);
+.matrix-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.m-chip {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--tile-bg);
+  border: 1px solid var(--bezel);
+  border-radius: var(--radius-sm);
+  padding: 6px 7px;
 }
-.carts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.carts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .cart {
   background: var(--tile-bg);
   border: 1px solid var(--bezel);
   border-bottom: 3px solid var(--key-shadow);
   box-shadow: inset 0 1px 0 var(--bezel-hi);
-  border-radius: 13px;
-  padding: 16px;
+  border-radius: var(--radius-md);
+  padding: 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .cart-top { display: flex; justify-content: space-between; align-items: center; }
-.cart-title { font-size: 16px; color: var(--ink); margin-top: 2px; }
+.cart-title { font-size: 14px; font-weight: 700; color: var(--ink); }
 .cart-desc { font-size: 11.5px; color: var(--ink-soft); line-height: 1.45; }
 .cart-list {
   display: flex; flex-wrap: wrap; gap: 5px;
-  padding-top: 10px; border-top: 1px solid var(--rule);
+  padding-top: 9px; border-top: 1px solid var(--rule);
 }
 .repo-chip {
   font-size: 10.5px;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--well);
   border: 1px solid var(--well-outline);
   color: var(--ink-soft);
 }
 """
-    svg_camera = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c190c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>'
-    svg_chip = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111f0a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>'
-    svg_agent = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#171029" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><circle cx="12" cy="3" r="1.5"/><circle cx="21" cy="12" r="1.5"/></svg>'
-    svg_box = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c0f0c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><circle cx="8" cy="7" r="0.8" fill="#1c0f0c"/><circle cx="8" cy="17" r="0.8" fill="#1c0f0c"/></svg>'
-
     carts = [
-        ("01", "OPT", "#f4d35e", "#1c190c", svg_camera, "Optics & Imaging", "Fotografía, control USB/PTP, visor RAW y modelos visuales.", ["fuji-ptp-android", "ozure", "rafaga", "sana-style-project"]),
-        ("02", "DEV", "#a3e67a", "#111f0a", svg_chip, "Hardware & IO", "Dispositivos pequeños, drivers térmicos y utilidades nativas.", ["mascota-esp32", "x5h-printer", "xiaomi-tv-debloat", "pengdol"]),
-        ("03", "AGT", "#c6b5ff", "#171029", svg_agent, "AI & Agents", "Agentes, memoria persistente, voz VoIP, MCP y skills.", ["HanniPI", "HanniGram", "SqlServerMcp", "agent-skills"]),
-        ("04", "ARC", "#f58a6c", "#1c0f0c", svg_box, "Systems & Archives", "Utilidades self-hosted, archivo, gestión y web personal.", ["hantho", "kivotos", "kiku", "snapart", "alpefe.me"]),
+        ("01", "OPT", P["amber"]["bg"], M["OPT"], "Optics & Imaging", "Fotografía X100VI, control USB/PTP, visor RAW y modelos visuales.", ["fuji-ptp-android", "ozure", "rafaga", "sana-style-project"]),
+        ("02", "DEV", P["lime"]["bg"], M["DEV"], "Hardware & IO", "ESP32, impresión térmica 1-bit, drivers y utilidades nativas.", ["mascota-esp32", "x5h-printer", "xiaomi-tv-debloat", "pengdol"]),
+        ("03", "AGT", P["violet"]["bg"], M["AGT"], "AI & Agents", "Agentes, memoria persistente, voz VoIP, MCP y skills.", ["HanniPI", "HanniGram", "SqlServerMcp", "agent-skills"]),
+        ("04", "ARC", P["coral"]["bg"], M["ARC"], "Systems & Archives", "Utilidades self-hosted, CLIs en Rust, archivo y web personal.", ["hantho", "kivotos", "kiku", "snapart", "alpefe.me"]),
     ]
+
+    matrix_chips_html = "".join(
+        f'<div class="m-chip">{matrix_svg_inline(pat, bg, 26)}'
+        f'<div><div class="idx" style="font-size:11px">{code}</div>'
+        f'<div style="font-size:9.5px;color:var(--muted)">{slot}</div></div></div>'
+        for slot, code, bg, pat, _, _, _ in carts
+    )
 
     carts_html = "".join(
         f'<div class="cart">'
         f'<div>'
         f'<div class="cart-top">'
-        f'<span class="idx" style="font-size:12px;color:var(--muted)">SLOT {slot}</span>'
-        f'<span class="pill" style="background:{bg};color:{ink}">{code}</span>'
+        f'<span class="idx" style="font-size:11px;color:var(--muted)">SLOT {slot}</span>'
+        f'<span class="pill-mineral" style="--pill-c:{bg}"><span class="pill-dot"></span>{code}</span>'
         f"</div>"
-        f'<div style="display:flex;align-items:center;gap:10px;margin:10px 0 8px">'
-        f'<div class="app-icon" style="width:36px;height:36px;border-radius:9px;background:{bg}">{svg}</div>'
-        f'<div class="pixel cart-title">{title}</div>'
+        f'<div style="display:flex;align-items:center;gap:9px;margin:10px 0 7px">'
+        f'{matrix_svg_inline(pat, bg, 30)}'
+        f'<div class="cart-title">{title}</div>'
         f"</div>"
         f'<p class="cart-desc">{desc}</p>'
         f"</div>"
         f'<div class="cart-list">' + "".join(f'<span class="repo-chip">{r}</span>' for r in repos) + "</div>"
         f"</div>"
-        for slot, code, bg, ink, svg, title, desc, repos in carts
+        for slot, code, bg, pat, title, desc, repos in carts
     )
 
     body = f"""
 <div class="canvas sheet grid-bg">
   <div class="hdr">
     <div>
-      <span class="kicker">03 · TACTILE UI &amp; PRODUCT ARCHITECTURE</span>
-      <h2 class="pixel">Controles NDS/3DS y 4 líneas de producto</h2>
+      <span class="kicker">03 · TACTILE HARDWARE UI &amp; MATRIX 3×3 SYSTEM</span>
+      <h2 class="pixel">Controles fresados y 4 líneas de producto</h2>
     </div>
-    <span class="status" style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-soft)">
-      <span class="led"></span><span>Sin prefijos forzados · nombre propio + línea</span>
+    <span class="status" style="display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-soft)">
+      <span class="led"></span><span>Radios concéntricos 3 / 4 / 6 / 8 / 10 px · rejilla 24 px</span>
     </span>
   </div>
 
   <div class="well tactile-bar">
     <div class="btn-showcase">
-      <span class="kicker">ESTADOS TÁCTILES DE TECLA / BOTÓN</span>
+      <span class="kicker">ESTADOS TÁCTILES DE TECLA E INPUT EMPOTRADO</span>
       <div class="btn-row">
-        <span class="btn-tactile pixel">Default</span>
-        <span class="btn-tactile btn-hover pixel">Hover (-2px)</span>
-        <span class="btn-tactile btn-active pixel">Pressed (+1px)</span>
-        <span class="btn-tactile btn-focus pixel">Focus 3DS</span>
-        <span class="btn-tactile btn-primary pixel">Acción primaria</span>
+        <span class="btn-tactile">Default</span>
+        <span class="btn-tactile btn-hover">Hover (-1px)</span>
+        <span class="btn-tactile btn-active">Pressed (+1px)</span>
+        <span class="btn-tactile btn-focus">Focus</span>
+        <span class="btn-tactile btn-primary">Primaria AA+</span>
+        <span class="btn-tactile btn-disabled">Disabled</span>
+      </div>
+      <div class="input-well">
+        <span>filter: line:OPT status:online</span>
+        <span class="idx" style="color:var(--accent-ink)">WELL INPUT · ⌘K</span>
       </div>
       <div class="spec-pills">
         <span>bezel 1px</span>
         <span>key-shadow 2–3px</span>
-        <span>radius 6px / 13px</span>
-        <span>ring #2B7DE9</span>
-        <span>led #2AA36B</span>
+        <span>radius 4px / 6px / 10px</span>
+        <span>accent-ink {L['accentInk']}</span>
+        <span>led {L['led']}</span>
       </div>
     </div>
 
     <div class="icon-showcase">
-      <span class="kicker">ICONOS DE PRODUCTO · STROKE 1.8–2 · SIN DEGRADADOS</span>
-      <div class="icon-row">
-        <div class="app-icon" style="background:#f4d35e">{svg_camera}</div>
-        <div class="app-icon" style="background:#a3e67a">{svg_chip}</div>
-        <div class="app-icon" style="background:#c6b5ff">{svg_agent}</div>
-        <div class="app-icon" style="background:#f58a6c">{svg_box}</div>
-        <div style="font-size:11px;color:var(--ink-soft);line-height:1.4">
-          Cuadrado redondeado<br>Paleta micro-pills<br>Alto contraste
-        </div>
+      <span class="kicker">MATRIX 3×3 · FIRMA POR LÍNEA (ESTILO MONOME / AU NEON)</span>
+      <div class="matrix-row">{matrix_chips_html}</div>
+      <div style="font-size:11px;color:var(--ink-soft);line-height:1.45">
+        Cada línea activa un patrón fijo en la matriz 3×3 con su tinta mineral. Incluye variantes monocromas y 1-bit para impresión térmica.
       </div>
     </div>
   </div>
@@ -702,7 +817,7 @@ def components_html() -> tuple[str, int]:
   <div class="carts">{carts_html}</div>
 </div>
 """
-    return wrap_html(body, extra), 560
+    return wrap_html(body, extra), 580
 
 
 def render_one(browser: str, name: str, html: str, height: int) -> Path:
@@ -718,7 +833,7 @@ def render_one(browser: str, name: str, html: str, height: int) -> Path:
             "--disable-gpu",
             "--hide-scrollbars",
             "--force-device-scale-factor=2",
-            f"--window-size=1200,{height + 40}",
+            f"--window-size=1200,{height + 60}",
             "--default-background-color=00000000",
             f"--screenshot={raw_png}",
             html_path.as_uri(),

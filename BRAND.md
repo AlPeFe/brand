@@ -1,6 +1,6 @@
-# Brand Specification: alpefe / polaper
+# Brand Specification: alpefe / polaper (v2.0)
 
-Especificación normativa completa de identidad visual, voz, tipografía, tokens y reglas por superficie para `alpefe` / `polaper`. Este archivo está pensado como referencia detallada para agentes de IA y desarrollo; para el resumen visual rápido, ver [README.md](README.md).
+Especificación normativa completa de identidad visual, voz, tipografía, tokens, sistema `Matrix 3×3` y reglas por superficie para `alpefe` / `polaper`. Este archivo es la referencia detallada para agentes de IA y desarrollo; para el resumen visual rápido, ver [README.md](README.md).
 
 ---
 
@@ -8,7 +8,7 @@ Especificación normativa completa de identidad visual, voz, tipografía, tokens
 
 - **Firma**: `alpefe` / `polaper`. Son tags equivalentes de la misma persona, nunca una empresa separada ni un estudio ficticio.
 - **Origen técnico**: `42.8°N` (dato de cabecera sin exposición personal innecesaria).
-- **Alcance**: ingeniería práctica en `.NET`, Rust, Python, IA/agentes, infraestructura self-hosted, ciberseguridad, hardware pequeño y fotografía con cámara compacta.
+- **Alcance**: ingeniería práctica en `.NET`, Rust, Python, IA/agentes, infraestructura self-hosted, ciberseguridad, hardware pequeño (ESP32, impresión térmica 1-bit) y fotografía con cámara compacta (Fujifilm X100VI).
 - **Tono de voz**:
   - Directo, seco y veraz. Las mínimas palabras necesarias que sigan siendo ciertas.
   - Cero lenguaje de marketing, cero bio grandilocuente, cero métricas inventadas.
@@ -19,99 +19,117 @@ Especificación normativa completa de identidad visual, voz, tipografía, tokens
 | Explicar qué hace el producto en una frase factual | Eslogans vacíos, adjetivos inflados o promesas comerciales |
 | Superficies mate (`#d9dad3` claro, `#141513` oscuro) | Blancos puros (`#ffffff`) o negros puros (`#000000`) como fondo |
 | Fuentes locales `.woff2` con `font-display: swap` | Google Fonts, CDNs externos o tipografías corporativas genéricas |
-| Interfaz monocroma con acento rosa pálido (`#cf7ca6` / `#f2b8d8`) y LED verde | Gradientes neón, glassmorphism ruidoso o colores decorativos sin función |
-| Teclas con bisel rígido (`2–3px`), navegación tipo softkey y pulsación `1px` | Navbars web genéricos rotos o sombras difusas gigantes |
+| Interfaz monocroma con acento rosa calibrado AA/AAA y LED verde | Gradientes neón, glassmorphism ruidoso o colores decorativos sin función |
+| Teclas mecanizadas con bisel rígido (`2–3px`) y radios concéntricos (`3–10px`) | Radios blando-juguete (`16–22px`), navbars genéricos o sombras difusas |
+| Telemetría real en barra superior (ruta, reloj, estado online, tema, audio) | Barras de cobertura, batería o indicadores decorativos falsos |
 | 0 a 3 badges sobrios en READMEs | Muros de shields de terceros o secciones de relleno |
 
 ---
 
-## 2. Dirección visual
+## 2. Dirección visual: Hardware táctil japonés Y2K serio
 
-La identidad mezcla tres referencias que comparten la misma disciplina de hardware japonés:
+La identidad une el rigor del **diseño industrial contemporáneo** con la ergonomía del **hardware portátil utilitario japonés (2001–2011)**:
 
-1. **Calma Japandi / semi-industrial**: superficies mate, silencio visual, jerarquía clara y rejilla ortogonal.
-2. **Hardware portátil japonés (NDS / 3DS)**: teclas físicas biseladas con sombra rígida inferior (`2–3px`), pantallas o pozos empotrados (`--well`), tarjetas táctiles con foco limpio y micro-animaciones precisas.
-3. **Telefonía japonesa Keitai / Y2K (2000–2008)**: barra de estado superior unificada (marca **Matrix 3×3**, indicador de ruta, barras de señal, reloj local en vivo y switches físicos) + navegación integrada en un **softkey dock inferior** con atajos de teclado (`1`–`7`, `T`, `M`) y sonido táctil opcional (Web Audio API, apagado por defecto).
+1. **Instrumento industrial y calma Japandi** (*Teenage Engineering OP-XY*, *Monome*, *MUJI / Kenya Hara*): superficies mate, espacio vacío activo (*Ma*), jerarquía clara, rejilla ortogonal de `24px` y honestidad material.
+2. **Keitai arquitectónico (2003–2008)** (*KDDI au Design Project*: **INFOBAR**, **neon**, **MEDIA SKIN**): bloques geométricos limpios, matriz LED que brilla sobre chasis mate (`Matrix 3×3`), barra superior sobria y navegación en **softkey dock inferior** con atajos de teclado (`1`–`4`, `T`, `M`).
+3. **Portátil utilitario serio** (*Sony Clié*, *PSP XMB*, *Nintendo DSi / 3DS System Utility*): pozos empotrados (`--well`) que se hunden de verdad (pantalla OLED oscura `#0d0e0c` en modo oscuro), teclas biseladas con pulsación física `1px` y micro-sonido táctil opcional (Web Audio API, apagado por defecto).
 
-> **Regla de tono visual**: inspirarse en la ergonomía y limpieza del hardware portátil / keitai, nunca disfrazar el producto de videojuego ni usar jerga gamer. Que cada bloque se llame por lo que es (`NOTES`, `SETUP`, `PROJECTS`, `PHOTOS`).
+> **Regla de tono visual**: inspirarse en la ergonomía de hardware portátil serio, nunca disfrazar el producto de videojuego ni usar jerga gamer. Cero atrezzo retro: cada indicador en pantalla debe representar un dato real. Cada sección se llama por lo que es (`NOTES`, `SETUP`, `PROJECTS`, `PHOTOS`).
 
-### Marca y favicon
+### Marca `Matrix 3×3` y sistema por línea
 
-- **Símbolo oficial**: **Matrix 3×3** ([assets/logo-matrix-3x3.svg](assets/logo-matrix-3x3.svg)) — ficha cuadrada redondeada carbón (`#1b1c19`) con una matriz de 3×3 píxeles en hueso (`#f4f4ef`) y dos nodos encendidos en rosa pálido (`#f2b8d8`).
-- Usar el mismo símbolo exacto como favicon (`svg` / `png` / `ico`) y lockup de cabecera para mantener coherencia en pestaña y página.
+- **Símbolo oficial**: **Matrix 3×3** ([assets/logo-matrix-3x3.svg](assets/logo-matrix-3x3.svg)) — chasis cuadrado fresado carbón (`#1b1c19`, `rx="6"`, borde `rgba(244,244,239,0.20)` para no fundirse en modo oscuro) con matriz 3×3 en hueso (`#f4f4ef`) y dos nodos encendidos en rosa pálido (`#f2b8d8`).
+- **Variantes técnicas** ([assets/matrix/](assets/matrix/)):
+  - Monocroma oscura (`logo-matrix-3x3-mono-dark.svg`) y clara (`logo-matrix-3x3-mono-light.svg`).
+  - **1-bit puro** (`logo-matrix-3x3-1bit.svg`) sin opacidad intermedia para impresión térmica (`x5h-printer`), grabado o serigrafía.
+- **Firmas generativas por línea de producto** (estilo *Monome* / *au neon*): cada línea activa un patrón fijo en la matriz 3×3 con su tinta mineral (`matrix-opt.svg`, `matrix-dev.svg`, `matrix-agt.svg`, `matrix-arc.svg`).
+- **Área de respeto y mínimo**: dejar `1 módulo` libre alrededor del símbolo; tamaño mínimo `16px` en pantalla y `6mm` en impresión.
 
 ### Reglas estructurales de UI
 
-- **Superficie base mate**: piedra cálida `Putty Stone` (`#d9dad3`) en modo claro y `Anodized Charcoal` (`#141513`) en modo oscuro.
-- **Anti auto-oscurecimiento móvil**: incluir siempre `<meta name="color-scheme" content="light dark">` en `<head>` y sincronizar `document.documentElement.style.colorScheme` al cambiar de tema para evitar que navegadores móviles (Samsung Internet / Chrome Android) aplasten el contraste en OLED.
-- **Tres planos claros**:
-  - Fondo y banda de rejilla (`--bg`, `--band-bg`, `--grid-line`).
-  - Pozos empotrados (`--well`, `--well-border`, `--well-outline`) para pantallas, previews y docks.
-  - Superficies elevadas y tarjetas (`--surface`, `--tile-bg`, `--note-bg`, `--bezel`, `--key-shadow`).
-- **Tacto físico y dinamismo contenido**:
-  - Botones estándar: `border-bottom: 2px solid var(--key-shadow)` y `border-radius: 6px`.
-  - Tarjetas clicables: `border-bottom: 3px solid var(--key-shadow)`, `border-radius: 13px`, elevación sutil en hover (`translateY(-2px)`) y hundimiento al pulsar (`translateY(1px)`).
-  - Foco y selección: borde `--accent` rosa pálido y anillo `0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent)`.
-  - Animaciones breves y con intención (boot de entrada una sola vez por sesión, entrada escalonada al filtrar, crossfade de frames, respiración sutil del LED), siempre desactivables con `prefers-reduced-motion: reduce`.
-- **Color funcional**: toda la UI permanece monocroma salvo el acento rosa pálido (`--accent`), el estado operativo (`--led`), errores destructivos (`--danger`) y los micro-pills de tecnología o dominio.
+- **Superficie base mate**: `Putty Stone` (`#d9dad3`) en modo claro y `Anodized Charcoal` (`#141513`) en modo oscuro.
+- **Anti auto-oscurecimiento móvil**: incluir siempre `<meta name="color-scheme" content="light dark">` en `<head>` y sincronizar `document.documentElement.style.colorScheme` al cambiar de tema.
+- **Tres planos reales (profundidad coherente en ambos temas)**:
+  - **Plano hundido (`--well` / `--well-bg`)**: siempre más hondo que el chasis (`#e7e8e2` en claro, `#0d0e0c` OLED en oscuro) con sombra interior (`--well-shadow`) para pantallas, previews, inputs y lectores.
+  - **Plano base y rejilla (`--bg`, `--band-bg`, `--grid-line`)**: rejilla arquitectónica de `24px` (armónica con `4px` y con `Ark Pixel 12px`).
+  - **Plano elevado (`--surface`, `--tile-bg`, `--note-bg`, `--bezel`, `--key-shadow`)**: teclas, tarjetas y paneles con hilo superior especular (`inset 0 1px 0 var(--bezel-hi)`) y bisel inferior rígido (`2–3px`).
+- **Radios fresados concéntricos** (`R_ext = R_int + padding`):
+  - Micro-pills y tags: `3px` (`--radius-xs`).
+  - Teclas, botones e inputs: `4px` (`--radius-sm`).
+  - Pozos `--well` y tarjetas interactivas: `6px` (`--radius-md`).
+  - Paneles internos y bloques: `8px` (`--radius-lg`).
+  - Chasis, modales y softkey dock: `10px` (`--radius-frame` / `--radius-dock`).
+- **Física mecánica y sonido táctil**:
+  - Botones: `border-bottom: 2px solid var(--key-shadow)`. En hover elevan `-1px` (`120ms cubic-bezier(0.2, 0, 0, 1)`); al pulsar hunden `1px` y reducen el bisel (`60ms ease-out`, sin rebote elástico).
+  - Foco y selección: borde `--accent-ink` y anillo `0 0 0 2px var(--accent-ring)`.
+  - Sonido opcional (apagado por defecto, `-20dB`): máximo 3 *earcons* cortos y secos (clic de tecla `15ms`, cambio de modo `25ms`, límite/error `40ms`).
+  - Respetar siempre `prefers-reduced-motion: reduce`.
 
 ---
 
-## 3. Paleta de color y tokens
+## 3. Paleta de color y tokens (WCAG AA/AAA verificados)
 
-Fuente numérica oficial: [tokens/tokens.json](tokens/tokens.json). Variables CSS listas para copiar: [tokens/tokens.css](tokens/tokens.css).
+Fuente única de verdad: [tokens/tokens.json](tokens/tokens.json). El archivo [tokens/tokens.css](tokens/tokens.css) **se genera automáticamente** con `python3 scripts/build_tokens.py`.
 
-### Superficies, tintas y estado
+### Superficies, tintas y estados
 
-| Token CSS | Claro (`Putty Stone`) | Oscuro (`Anodized Charcoal`) | Uso |
+| Token CSS | Claro (`Putty Stone`) | Oscuro (`Anodized Charcoal`) | Uso y regla de contraste |
 | :--- | :--- | :--- | :--- |
 | `--bg` | `#d9dad3` | `#141513` | Fondo principal de pantalla |
-| `--band-bg` | `#d3d4cd` | `#10110f` | Banda de rejilla arquitectónica |
-| `--surface` | `#f4f4ef` | `#232521` | Paneles, modales y controles elevados |
-| `--note-bg` | `#f6f2e2` | `#26251d` | Panel cálido de notas y escritura |
-| `--tile-bg` | `#f6f6f2` | `#252723` | Tarjetas interactivas |
-| `--key-shadow` | `#b5b7ae` | `#080907` | Bisel físico inferior (`2–3px`) |
-| `--ink` | `#1e1f1c` | `#f4f5f0` | Texto principal (alto contraste OLED) |
-| `--ink-soft` | `#43453f` | `#d2d4cc` | Texto secundario y descripciones |
-| `--muted` | `#676962` | `#a6a99f` | Metadatos, fechas y pies (>6.3:1 en oscuro) |
-| `--accent` | `#cf7ca6` | `#f2b8d8` | Acento rosa pálido: foco, ruta activa y progreso |
-| `--led` | `#2aa36b` | `#49d18e` | LED de estado activo, online u OK |
-| `--danger` | `#f25f3a` | `#f25f3a` | Errores y acciones destructivas |
+| `--band-bg` | `#d2d3cc` | `#10110f` | Banda de rejilla arquitectónica (`24px`) |
+| `--surface` | `#f4f4ef` | `#1e201d` | Paneles, modales y controles elevados |
+| `--note-bg` | `#f5f1e2` | `#23221b` | Panel cálido de notas y lectura |
+| `--tile-bg` | `#f6f6f1` | `#222420` | Tarjetas interactivas |
+| `--well-bg` | `#e7e8e2` | `#0d0e0c` | Pozo empotrado real (OLED hundido en oscuro) |
+| `--key-shadow` | `#aeb0a7` | `#070806` | Bisel físico inferior (`2–3px`) |
+| `--ink` | `#1e1f1c` | `#f4f5f0` | Texto principal (AAA: 11.7:1 claro / 16.7:1 oscuro) |
+| `--ink-soft` | `#43453f` | `#cfd2c9` | Texto secundario y descripciones |
+| `--muted` | `#595b55` | `#989c92` | Metadatos, fechas y pies (≥4.8:1 en claro, ≥6.5:1 en oscuro) |
+| `--accent-fill` | `#e4b4cc` | `#f2b8d8` | Relleno rosa de acción primaria (siempre con `--accent-on-fill`) |
+| `--accent-on-fill` | `#1e1f1c` | `#141513` | Tinta oscura sobre botón rosa (AAA: 9.2:1 claro / 11.0:1 oscuro) |
+| `--accent-ink` | `#8c3964` | `#f2b8d8` | Enlaces, rutas activas y borde de foco (≥5.1:1 claro / 11.0:1 oscuro) |
+| `--led` / `--led-ink` | `#2aa36b` / `#1e7a4f` | `#49d18e` / `#49d18e` | Punto LED (`--led`) y etiqueta textual de estado OK (`--led-ink`) |
+| `--danger` | `#b83a1b` | `#f26846` | Errores y acciones destructivas (≥5.0:1 en ambos temas) |
 
-### Micro-pills de dominio y stack
+> **Regla crítica del acento rosa**: nunca poner texto blanco sobre `#e4b4cc` ni `#f2b8d8`. En botones primarios usar siempre `--accent-fill` + `--accent-on-fill` (tinta oscura); para texto de acento, enlaces y anillos de foco usar siempre `--accent-ink`.
 
-Se renderizan en `OpenMono CondensedBold` (`75%`), mayúsculas compactas y contraste alto:
+### Micro-pills minerales de dominio y stack (calibradas en OKLCH)
 
-| Pill | Fondo | Tinta | Dominio / Stack | Ejemplos |
+Se renderizan en `OpenMono CondensedBold` (`75%`), `border-radius: 3px`.
+- **En catálogos, tablas y cards (uso por defecto)**: variante **mineral tintada** (fondo al `16–18%` de la tinta sobre `--surface` + borde `1px` + punto cuadrado de `6px` en color sólido) para mantener la calma monocroma y que el rosa de marca lidere.
+- **En cabeceras de detalle o iconos**: variante **sólida** (contraste interno AAA ≥ 7.8:1).
+
+| Pill | Fondo sólido | Tinta | Dominio / Stack | Ejemplos |
 | :--- | :--- | :--- | :--- | :--- |
-| `amber` | `#f4d35e` | `#1c190c` | Óptica, cámara, Kotlin, Python | `fuji-ptp-android`, `ozure` |
-| `coral` | `#f58a6c` | `#1c0f0c` | Rust, CLI, utilidades de terminal | `hantho`, `kivotos`, `rafaga` |
-| `lime` | `#a3e67a` | `#111f0a` | Hardware, embedded, ESP32, escritorio nativo | `mascota-esp32`, `pengdol` |
-| `sky` | `#8cc8ff` | `#0b1929` | Proyectos privados, drivers, infraestructura | `x5h-printer`, `snapart` |
-| `teal` | `#7ee0c6` | `#0a1f1a` | `.NET` / C#, datos, memoria persistente | `HanniGram`, `HanniMe` |
-| `violet` | `#c6b5ff` | `#171029` | IA, PyTorch, LoRA, MCP | `sana-style-project`, `SqlServerMcp` |
-| `ink` | `#262823` (claro) / `#e8e9e3` (oscuro) | `#f4f5f0` / `#141513` | Toolkits, shell, piezas transversales | `HanniPI`, `agent-skills` |
+| `amber` | `#e6c86e` | `#1e1a0c` | Óptica, cámara, Kotlin, Python | `fuji-ptp-android`, `ozure` |
+| `coral` | `#e5957e` | `#1f110d` | Rust, CLI, utilidades de terminal | `hantho`, `kivotos`, `rafaga` |
+| `lime` | `#a8d889` | `#121e0c` | Hardware, embedded, ESP32, escritorio nativo | `mascota-esp32`, `x5h-printer`, `pengdol` |
+| `sky` | `#9bc4e6` | `#0d1924` | Proyectos privados, drivers, infraestructura | `snapart` |
+| `teal` | `#8cd4c0` | `#0c1e19` | `.NET` / C#, datos, memoria persistente | `HanniGram`, `HanniMe` |
+| `violet` | `#bfb2ec` | `#161126` | IA, PyTorch, LoRA, MCP | `sana-style-project`, `SqlServerMcp` |
+| `ink` | `#222420` (claro) / `#f4f5f0` (oscuro) | `#f4f5f0` / `#141513` | Toolkits, shell, piezas transversales | `HanniPI`, `agent-skills` |
 
 ---
 
-## 4. Tipografía (100% autoalojada + instalables de escritorio)
+## 4. Tipografía (100% autoalojada + disciplina del píxel)
 
-Ningún producto carga Google Fonts ni CDNs de terceros. Todas las fuentes viven en [assets/fonts/](assets/fonts/) en formato web `.woff2`, con sus versiones instalables `.ttf` en [assets/fonts/desktop/](assets/fonts/desktop/) y las licencias **SIL OFL 1.1** en [assets/fonts/licenses/](assets/fonts/licenses/) ([ArkPixel-OFL.txt](assets/fonts/licenses/ArkPixel-OFL.txt), [OpenMono-OFL.txt](assets/fonts/licenses/OpenMono-OFL.txt)).
+Ningún producto carga Google Fonts ni CDNs de terceros. Fuentes web `.woff2` en [assets/fonts/](assets/fonts/), instalables `.ttf` en [assets/fonts/desktop/](assets/fonts/desktop/) y licencias **SIL OFL 1.1** en [assets/fonts/licenses/](assets/fonts/licenses/).
 
-| Rol | Familia | Web (`assets/fonts/`) | Escritorio (`assets/fonts/desktop/`) | Peso / Ancho | Uso |
+| Rol | Familia | Web (`assets/fonts/`) | Peso / Ancho | Tamaño / Escala | Uso |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Display / UI / Cartuchos** | `Ark Pixel 12px` *(v2026.11.10)* | `ark-pixel-12px-latin.woff2` (~12 KB) | `ark-pixel-12px-proportional-latin.ttf` | `400` / `100%` | Titulares (`h1`, `h2`), lockups, pestañas, botones y etiquetas de cartucho |
-| **Cuerpo / Técnica / Código** | `OpenMono` *(v1.002)* | `OpenMono-Regular.woff2` | `OpenMono-Regular.ttf` | `400` / `100%` | Párrafos, descripciones, metadatos, pies y código |
-| **Énfasis medio** | `OpenMono` *(v1.002)* | `OpenMono-Medium.woff2` | `OpenMono-Medium.ttf` | `500` / `100%` | Subtítulos técnicos y etiquetas activas |
-| **Énfasis fuerte** | `OpenMono` *(v1.002)* | `OpenMono-Bold.woff2` | `OpenMono-Bold.ttf` | `700` / `100%` | Valores destacados y cabeceras de tabla |
-| **Kickers / Micro-pills** | `OpenMono` *(v1.002)* | `OpenMono-CondensedBold.woff2` | `OpenMono-CondensedBold.ttf` | `700` / `75%` | Cabeceras de sección y micro-pills |
-| **Índices / Slots / Frames** | `OpenMono` *(v1.002)* | `OpenMono-ExtraCondensedBold.woff2` | `OpenMono-ExtraCondensedBold.ttf` | `700` / `62.5%` | Numeración (`01`–`06`), `SLOT 01`, contadores y tickers |
+| **Display / Lockups** | `Ark Pixel 12px` *(v2026.11.10)* | `ark-pixel-12px-latin.woff2` (~12 KB) | `400` / `100%` | **Múltiplos de 12px**: `12 / 24 / 36 / 48px` | `h1`, lockup de marca, títulos cortos (≤ 4 palabras) y etiquetas de cartucho |
+| **Cuerpo / UI / Código** | `OpenMono` *(v1.002)* | `OpenMono-Regular.woff2` | `400` / `100%` | `12–13px` | Párrafos, botones descriptivos, descripciones, metadatos y código |
+| **Énfasis medio** | `OpenMono` *(v1.002)* | `OpenMono-Medium.woff2` | `500` / `100%` | `12–13px` | Subtítulos técnicos y pestañas activas |
+| **Énfasis fuerte** | `OpenMono` *(v1.002)* | `OpenMono-Bold.woff2` | `700` / `100%` | `13–14px` | Títulos de tarjeta, valores destacados y cabeceras de tabla |
+| **Kickers / Micro-pills** | `OpenMono` *(v1.002)* | `OpenMono-CondensedBold.woff2` | `700` / `75%` | `10–11px` | Cabeceras de sección, rutas y micro-pills |
+| **Índices / Telemetría** | `OpenMono` *(v1.002)* | `OpenMono-ExtraCondensedBold.woff2` | `700` / `62.5%` | `11–18px` | `01`–`06`, `SLOT 01`, `42.8°N`, EXIF, relojes y tickers |
 
-### Reglas tipográficas
+### Reglas tipográficas obligatorias
 
-- **Ligaduras**: desactivar en texto de interfaz (`font-variant-ligatures: none;`) y mantener activas en bloques de código (`code, pre`).
-- **Subset de `Ark Pixel 12px`**: el archivo completo de [TakWolf/ark-pixel-font](https://github.com/TakWolf/ark-pixel-font) (`assets/fonts/desktop/ark-pixel-12px-proportional-latin.ttf`) incluye CJK completo (~5.1 MB). En web usar siempre el subset de `assets/fonts/ark-pixel-12px-latin.woff2` (~12 KB, Latin + acentos + flechas + símbolos geométricos + Hiragana/Katakana).
-- Si un proyecto web necesita ampliar rangos Unicode, regenerar el subset directamente desde el `.ttf` local del repo:
+- **Múltiplos enteros en `Ark Pixel 12px`**: usar siempre `12px`, `24px`, `36px` o `48px` con `font-weight: 400; font-synthesis: none;` para evitar el emborronado por faux-bold o escalado fraccional. Nunca usarla en párrafos, menús densos ni subtítulos largos.
+- **Números tabulares**: activar `font-variant-numeric: tabular-nums;` en relojes, tablas, coordenadas, EXIF e índices.
+- **Ligaduras**: desactivar en UI (`font-variant-ligatures: none;`) y mantener activas en código (`code, pre`).
+- **Subset de `Ark Pixel 12px`**: regenerar desde el `.ttf` local si se amplían rangos Unicode:
 
 ```bash
 python3 -m fontTools.subset assets/fonts/desktop/ark-pixel-12px-proportional-latin.ttf \
@@ -120,27 +138,18 @@ python3 -m fontTools.subset assets/fonts/desktop/ark-pixel-12px-proportional-lat
   --output-file=assets/fonts/ark-pixel-12px-latin.woff2
 ```
 
-- **Raw GitHub**:
-  - `https://raw.githubusercontent.com/AlPeFe/brand/main/assets/fonts/ark-pixel-12px-latin.woff2`
-  - `https://raw.githubusercontent.com/AlPeFe/brand/main/assets/fonts/OpenMono-Regular.woff2`
-
 ---
 
 ## 5. Arquitectura de productos
 
-Cada producto conserva su nombre propio, sin prefijos forzados ni marcas inventadas. Para mantener coherencia entre `alpefe.me`, GitHub y documentación, todo proyecto entra en una de estas **cuatro líneas**:
+Cada producto conserva su nombre propio, sin prefijos forzados. Todo proyecto entra en una de estas **cuatro líneas**, cada una con su patrón `Matrix 3×3` y su tinta mineral:
 
-| Código | Línea | Pill habitual | Qué agrupa | Productos de referencia |
-| :--- | :--- | :--- | :--- | :--- |
-| `OPT` | **Optics & Imaging** | `amber` | Fotografía, control de cámara, imagen y modelos visuales | `fuji-ptp-android`, `ozure`, `rafaga`, `sana-style-project`, galería X100VI |
-| `DEV` | **Hardware & IO** | `lime` | Dispositivos pequeños, drivers, periféricos y utilidades nativas | `mascota-esp32`, `x5h-printer`, `xiaomi-tv-debloat`, `pengdol` |
-| `AGT` | **AI & Agents** | `violet` / `teal` | Agentes, memoria persistente, voz, MCP y skills | `HanniPI`, `HanniGram`, `SqlServerMcp`, `hermes-asterisk-voip`, `gam-mcp`, `agent-skills` |
-| `ARC` | **Systems & Archives** | `coral` / `sky` | Utilidades self-hosted, archivo, gestión y web personal | `hantho`, `kivotos`, `kiku`, `snapart`, `alpefe-music-stack`, `tsnu-plataforma`, `alpefe.me` |
-
-Al crear un producto nuevo:
-1. Asignarle una línea (`OPT`, `DEV`, `AGT` o `ARC`).
-2. Asignarle su color de micro-pill principal según dominio/stack.
-3. Mantener su nombre limpio y corto, acompañado siempre de una frase factual de una línea.
+| Código | Línea | Pill | Matriz 3×3 | Qué agrupa | Productos de referencia |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `OPT` | **Optics & Imaging** | `amber` | [matrix-opt.svg](assets/matrix/matrix-opt.svg) | Fotografía, control de cámara, imagen y modelos visuales | `fuji-ptp-android`, `ozure`, `rafaga`, `sana-style-project`, galería X100VI |
+| `DEV` | **Hardware & IO** | `lime` | [matrix-dev.svg](assets/matrix/matrix-dev.svg) | Dispositivos pequeños, impresión térmica, drivers y utilidades nativas | `mascota-esp32`, `x5h-printer`, `xiaomi-tv-debloat`, `pengdol` |
+| `AGT` | **AI & Agents** | `violet` | [matrix-agt.svg](assets/matrix/matrix-agt.svg) | Agentes, memoria persistente, voz VoIP, MCP y skills | `HanniPI`, `HanniGram`, `SqlServerMcp`, `hermes-asterisk-voip`, `gam-mcp`, `agent-skills` |
+| `ARC` | **Systems & Archives** | `coral` | [matrix-arc.svg](assets/matrix/matrix-arc.svg) | Utilidades self-hosted, CLIs en Rust, archivo y web personal | `hantho`, `kivotos`, `kiku`, `snapart`, `alpefe-music-stack`, `tsnu-plataforma`, `alpefe.me` |
 
 ---
 
@@ -148,56 +157,66 @@ Al crear un producto nuevo:
 
 ### Repositorios y READMEs de GitHub
 
-- **Cabecera**: título limpio (minúsculas o nombre exacto del proyecto) + una frase factual justo debajo explicando qué hace y para qué entorno.
-- **Visual primero**: mostrar capturas, láminas o diagramas sobre fondo oscuro `#161715` o piedra `#d9dad3` con `OpenMono` en lugar de muros de texto.
-- **Badges**: evitar muros de badges. Como máximo 2 o 3 etiquetas sobrias (lenguaje, licencia, estado) o ninguna.
+- **Cabecera**: título limpio + una frase factual justo debajo explicando qué hace y para qué entorno.
+- **Visual primero**: capturas, láminas o diagramas sobre `#141513` (`Anodized Charcoal`) o `#d9dad3` (`Putty Stone`) con `OpenMono` y trazo `1.5–2px` (estilo manual técnico).
+- **Badges**: de 0 a 3 etiquetas sobrias (lenguaje, licencia, estado), nunca muros de shields.
 - **Estructura mínima**: qué hace, captura/demo, cómo instalar/ejecutar y licencia.
 
 ### Webs, paneles y apps de escritorio
 
-- Copiar [tokens/tokens.css](tokens/tokens.css) y las fuentes de [assets/fonts/](assets/fonts/) al directorio estático del proyecto (`assets/fonts/`, `public/fonts/` o `wwwroot/fonts/`).
-- Soportar ambos temas (`Putty Stone` claro y `Anodized Charcoal` oscuro) respetando `prefers-color-scheme` y permitiendo override con `data-theme="light" | "dark"`.
-- Respetar siempre `prefers-reduced-motion`, contraste legible y foco visible por teclado.
-- Evitar frameworks pesados o dependencias externas cuando HTML/CSS/JS plano o binario nativo resuelvan mejor el problema.
-- Estados vacíos y errores: una línea clara y una acción concreta, sin ilustraciones decorativas.
+- Copiar [tokens/tokens.css](tokens/tokens.css) y [assets/fonts/](assets/fonts/) al directorio estático del proyecto.
+- Soportar `Putty Stone` (claro) y `Anodized Charcoal` (oscuro) con `prefers-color-scheme` y override `data-theme="light" | "dark"`.
+- Campos de texto y filtros en pozo hundido (`--well`), botones en plano elevado (`--tile-bg` + `--key-shadow`), estados completos (`default`, `hover`, `active`, `focus-visible`, `disabled`, `empty`, `error`).
+- Evitar frameworks pesados cuando HTML/CSS/JS plano o binario nativo resuelvan mejor el problema.
 
-### Iconos y avatares de producto
+### Fotografía (`OPT` / Fujifilm X100VI)
 
-- Vectoriales geométricos de un solo trazo (`stroke-width: 1.8–2`), sin degradados ni efectos 3D blandos.
-- Montados sobre un cuadrado redondeado con uno de los colores de la paleta de micro-pills y tinta de alto contraste.
+- Montaje tipo **hoja de contactos / visor óptico**: fondo mate neutro (`--bg` o `--well-bg`), margen generoso (*Ma*), cero texto ni degradados encima de la foto.
+- Metadatos EXIF alineados bajo la imagen en `OpenMono ExtraCondensedBold` con `tabular-nums` (`23MM · F/2 · 1/500S · ISO 400`).
+
+### Hardware pequeño e impresión térmica 1-bit (`DEV` / `x5h-printer`)
+
+- Usar la variante **1-bit puro** (`assets/matrix/logo-matrix-3x3-1bit.svg`), `Ark Pixel 12px`, `OpenMono` y tramado **Atkinson / Bayer dithering** sin medios tonos grises embarrados.
 
 ### CLIs y TUIs
 
-- Salida directa, alineada en columnas cuando hay tablas y fácil de leer sin ruido visual.
-- Uso mínimo de color semántico: verde para OK/activo, azul para foco/selección, ámbar para aviso y rojo coral para error.
-- Sin banners ASCII gigantes en cada invocación.
+- Salida directa alineada en columnas (`tabular-nums`), sin banners ASCII gigantes en cada invocación.
+- Equivalencia de color semántico (TrueColor / ANSI-16):
+  - **OK / activo**: verde LED (`#49d18e` / `green`)
+  - **Foco / selección**: rosa pálido (`#f2b8d8` / `magenta`)
+  - **Aviso**: ámbar mineral (`#e6c86e` / `yellow`)
+  - **Error**: coral-terracota (`#f26846` / `red`)
+  - **Metadatos**: gris neutro (`#989c92` / `bright_black`)
 
 ---
 
-## 7. Validación e integración con agentes
+## 7. Pipeline determinista y validación
 
-- **Validador determinista de colores**:
-
-```bash
-python3 scripts/check_brand.py --tokens tokens/tokens.json <archivos-ui...>
-```
-
-Devuelve exit code `1` si detecta colores hex fuera de `tokens/tokens.json` e imprime `archivo:línea`.
-
-- **Regenerar las láminas del README** (si cambian tokens o productos):
+`tokens/tokens.json` es la única fuente de verdad; CSS, SVGs y specimens se derivan de él:
 
 ```bash
+# 1. Regenerar tokens/tokens.css y SVGs Matrix 3x3 desde tokens/tokens.json
+python3 scripts/build_tokens.py
+
+# 2. Verificar que los artefactos generados estén al día
+python3 scripts/build_tokens.py --check
+
+# 3. Auditar contrastes WCAG AA/AAA y planos de tokens.json + validar hex en archivos UI
+python3 scripts/check_brand.py --tokens tokens/tokens.json --audit-tokens <archivos-ui...>
+
+# 4. Regenerar las láminas del README (leen directamente de tokens.json y tokens.css)
 python3 scripts/render_specimens.py
 ```
 
-- **Integración con agentes (`AlPeFe/agent-skills`)**: la skill [`brand-guidelines`](https://github.com/AlPeFe/agent-skills/tree/main/skills/brand-guidelines) apunta directamente a este repositorio como fuente única de verdad.
+- **Integración con agentes (`AlPeFe/agent-skills`)**: la skill [`brand-guidelines`](https://github.com/AlPeFe/agent-skills/tree/main/skills/brand-guidelines) apunta directamente a este repositorio.
 
 ---
 
 ## 8. Checklist antes de publicar
 
-- [ ] Todos los colores salen de `tokens/tokens.json` o variables CSS (`check_brand.py` en verde).
-- [ ] Tipografía `Ark Pixel 12px` (subset 12 KB) + `OpenMono` servida en local (`.woff2`, `font-display: swap`).
-- [ ] Contraste legible y estados `hover` / `focus-visible` / `disabled` verificados en claro (`Putty Stone`) y oscuro (`Anodized Charcoal`).
-- [ ] Producto ubicado en su línea (`OPT`, `DEV`, `AGT`, `ARC`) con copy directo y sin relleno comercial.
-- [ ] Revisado en escritorio y móvil sin desbordes horizontales.
+- [ ] Todos los colores salen de `tokens/tokens.json` o variables CSS (`check_brand.py --audit-tokens` en verde).
+- [ ] `tokens/tokens.css` y `assets/matrix/*.svg` sincronizados (`build_tokens.py --check` en verde).
+- [ ] `Ark Pixel 12px` usada solo en múltiplos de `12px` (`12 / 24 / 36 / 48px`) con `font-synthesis: none` + `OpenMono` local `.woff2`.
+- [ ] Acento rosa con contraste AA/AAA (`--accent-fill` + `--accent-on-fill` en botones, `--accent-ink` en texto/bordes).
+- [ ] Pozo `--well` realmente hundido en oscuro (`#0d0e0c`) y cero métricas decorativas falsas en barras de estado.
+- [ ] Producto ubicado en su línea (`OPT`, `DEV`, `AGT`, `ARC`) con copy directo y revisado en escritorio y móvil.
