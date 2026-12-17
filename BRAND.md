@@ -17,33 +17,43 @@ Especificación normativa completa de identidad visual, voz, tipografía, tokens
 | Hacer (Sí) | Evitar (No) |
 | :--- | :--- |
 | Explicar qué hace el producto en una frase factual | Eslogans vacíos, adjetivos inflados o promesas comerciales |
-| Superficies mate (`#d9dad3` claro, `#161715` oscuro) | Blancos puros (`#ffffff`) o negros puros (`#000000`) como fondo |
+| Superficies mate (`#d9dad3` claro, `#141513` oscuro) | Blancos puros (`#ffffff`) o negros puros (`#000000`) como fondo |
 | Fuentes locales `.woff2` con `font-display: swap` | Google Fonts, CDNs externos o tipografías corporativas genéricas |
-| Interfaz monocroma con acento azul 3DS y LED verde | Gradientes neón, glassmorphism ruidoso o colores decorativos sin función |
-| Teclas con bisel rígido (`2–3px`) y pulsación `1px` | Sombras difusas gigantes o animaciones lentas sin sentido físico |
+| Interfaz monocroma con acento rosa pálido (`#cf7ca6` / `#f2b8d8`) y LED verde | Gradientes neón, glassmorphism ruidoso o colores decorativos sin función |
+| Teclas con bisel rígido (`2–3px`), navegación tipo softkey y pulsación `1px` | Navbars web genéricos rotos o sombras difusas gigantes |
 | 0 a 3 badges sobrios en READMEs | Muros de shields de terceros o secciones de relleno |
 
 ---
 
 ## 2. Dirección visual
 
-La identidad mezcla dos referencias concretas:
+La identidad mezcla tres referencias que comparten la misma disciplina de hardware japonés:
 
 1. **Calma Japandi / semi-industrial**: superficies mate, silencio visual, jerarquía clara y rejilla ortogonal.
-2. **Interfaz táctil Nintendo DS / DSi / 3DS**: teclas físicas biseladas con sombra rígida inferior (`2–3px`), pantallas o pozos empotrados (`--well`), bisagra sutil `L / R`, anillo azul de foco (`#2b7de9` / `#5aa2ff`) y LED verde de estado (`#2aa36b` / `#49d18e`).
+2. **Hardware portátil japonés (NDS / 3DS)**: teclas físicas biseladas con sombra rígida inferior (`2–3px`), pantallas o pozos empotrados (`--well`), tarjetas táctiles con foco limpio y micro-animaciones precisas.
+3. **Telefonía japonesa Keitai / Y2K (2000–2008)**: barra de estado superior unificada (marca **Matrix 3×3**, indicador de ruta, barras de señal, reloj local en vivo y switches físicos) + navegación integrada en un **softkey dock inferior** con atajos de teclado (`1`–`7`, `T`, `M`) y sonido táctil opcional (Web Audio API, apagado por defecto).
+
+> **Regla de tono visual**: inspirarse en la ergonomía y limpieza del hardware portátil / keitai, nunca disfrazar el producto de videojuego ni usar jerga gamer. Que cada bloque se llame por lo que es (`NOTES`, `SETUP`, `PROJECTS`, `PHOTOS`).
+
+### Marca y favicon
+
+- **Símbolo oficial**: **Matrix 3×3** ([assets/logo-matrix-3x3.svg](assets/logo-matrix-3x3.svg)) — ficha cuadrada redondeada carbón (`#1b1c19`) con una matriz de 3×3 píxeles en hueso (`#f4f4ef`) y dos nodos encendidos en rosa pálido (`#f2b8d8`).
+- Usar el mismo símbolo exacto como favicon (`svg` / `png` / `ico`) y lockup de cabecera para mantener coherencia en pestaña y página.
 
 ### Reglas estructurales de UI
 
-- **Superficie base mate**: piedra cálida `Putty Stone` (`#d9dad3`) en modo claro y `Anodized Charcoal` (`#161715`) en modo oscuro.
+- **Superficie base mate**: piedra cálida `Putty Stone` (`#d9dad3`) en modo claro y `Anodized Charcoal` (`#141513`) en modo oscuro.
+- **Anti auto-oscurecimiento móvil**: incluir siempre `<meta name="color-scheme" content="light dark">` en `<head>` y sincronizar `document.documentElement.style.colorScheme` al cambiar de tema para evitar que navegadores móviles (Samsung Internet / Chrome Android) aplasten el contraste en OLED.
 - **Tres planos claros**:
   - Fondo y banda de rejilla (`--bg`, `--band-bg`, `--grid-line`).
   - Pozos empotrados (`--well`, `--well-border`, `--well-outline`) para pantallas, previews y docks.
-  - Superficies elevadas y cartuchos (`--surface`, `--tile-bg`, `--bezel`, `--key-shadow`).
-- **Tacto físico**:
+  - Superficies elevadas y tarjetas (`--surface`, `--tile-bg`, `--note-bg`, `--bezel`, `--key-shadow`).
+- **Tacto físico y dinamismo contenido**:
   - Botones estándar: `border-bottom: 2px solid var(--key-shadow)` y `border-radius: 6px`.
-  - Cartuchos / tarjetas clicables: `border-bottom: 3px solid var(--key-shadow)`, `border-radius: 13px`, elevación sutil en hover (`translateY(-2px)`) y hundimiento al pulsar (`translateY(1px)`).
-  - Foco por teclado: borde `--accent` y anillo `0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent)`.
-- **Color funcional**: toda la UI permanece monocroma salvo el foco/acción primaria (`--accent`), el estado operativo (`--led`), errores destructivos (`--danger`) y los micro-pills de tecnología o dominio.
+  - Tarjetas clicables: `border-bottom: 3px solid var(--key-shadow)`, `border-radius: 13px`, elevación sutil en hover (`translateY(-2px)`) y hundimiento al pulsar (`translateY(1px)`).
+  - Foco y selección: borde `--accent` rosa pálido y anillo `0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent)`.
+  - Animaciones breves y con intención (boot de entrada una sola vez por sesión, entrada escalonada al filtrar, crossfade de frames, respiración sutil del LED), siempre desactivables con `prefers-reduced-motion: reduce`.
+- **Color funcional**: toda la UI permanece monocroma salvo el acento rosa pálido (`--accent`), el estado operativo (`--led`), errores destructivos (`--danger`) y los micro-pills de tecnología o dominio.
 
 ---
 
@@ -55,15 +65,16 @@ Fuente numérica oficial: [tokens/tokens.json](tokens/tokens.json). Variables CS
 
 | Token CSS | Claro (`Putty Stone`) | Oscuro (`Anodized Charcoal`) | Uso |
 | :--- | :--- | :--- | :--- |
-| `--bg` | `#d9dad3` | `#161715` | Fondo principal de pantalla |
-| `--band-bg` | `#d3d4cd` | `#111210` | Banda de rejilla arquitectónica |
-| `--surface` | `#f4f4ef` | `#20221e` | Paneles, modales y controles elevados |
-| `--tile-bg` | `#f6f6f2` | `#1d1f1c` | Cartuchos y tarjetas interactivas |
-| `--key-shadow` | `#b5b7ae` | `#0a0b09` | Bisel físico inferior (`2–3px`) |
-| `--ink` | `#1e1f1c` | `#e8e9e3` | Texto principal |
-| `--ink-soft` | `#43453f` | `#b6b8b0` | Texto secundario y descripciones |
-| `--muted` | `#676962` | `#82857c` | Metadatos, fechas y pies de foto |
-| `--accent` | `#2b7de9` | `#5aa2ff` | Anillo de foco 3DS y acción primaria (máx. 1 por vista) |
+| `--bg` | `#d9dad3` | `#141513` | Fondo principal de pantalla |
+| `--band-bg` | `#d3d4cd` | `#10110f` | Banda de rejilla arquitectónica |
+| `--surface` | `#f4f4ef` | `#232521` | Paneles, modales y controles elevados |
+| `--note-bg` | `#f6f2e2` | `#26251d` | Panel cálido de notas y escritura |
+| `--tile-bg` | `#f6f6f2` | `#252723` | Tarjetas interactivas |
+| `--key-shadow` | `#b5b7ae` | `#080907` | Bisel físico inferior (`2–3px`) |
+| `--ink` | `#1e1f1c` | `#f4f5f0` | Texto principal (alto contraste OLED) |
+| `--ink-soft` | `#43453f` | `#d2d4cc` | Texto secundario y descripciones |
+| `--muted` | `#676962` | `#a6a99f` | Metadatos, fechas y pies (>6.3:1 en oscuro) |
+| `--accent` | `#cf7ca6` | `#f2b8d8` | Acento rosa pálido: foco, ruta activa y progreso |
 | `--led` | `#2aa36b` | `#49d18e` | LED de estado activo, online u OK |
 | `--danger` | `#f25f3a` | `#f25f3a` | Errores y acciones destructivas |
 
